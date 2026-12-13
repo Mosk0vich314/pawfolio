@@ -2,6 +2,9 @@
 
 export type Source = { url: string; accessed: string }
 
+/** Dated values `[ISO date, value]`, ascending by date. */
+export type Series = Array<[string, number]>
+
 export type Role =
   | 'equity_global'
   | 'equity_em'
