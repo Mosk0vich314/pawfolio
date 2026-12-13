@@ -5,12 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Allow only one concurrent deployment; in-progress runs are cancelled.
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Allow only one concurrent deployment; in-progress runs are cancelled.
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -25,6 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
