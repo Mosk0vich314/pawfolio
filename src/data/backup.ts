@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION, SETTINGS_KEY, USER_META_KEYS, openDb } from './db'
 import type { Settings, UserMeta } from './db'
+import { positions } from '../domain/portfolio'
 import type { CashMove, Trade } from '../domain/portfolio'
 
 interface Snapshot {
@@ -53,20 +54,32 @@ const invalid = (what: string) => new Error(`File non valido: ${what}.`)
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const isPositive = (v: unknown): v is number => isNumber(v) && v > 0
+const isNonNegative = (v: unknown): v is number => isNumber(v) && v >= 0
+const ISO_DATE = /^(\d{4}-\d{2}-\d{2})(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/
+
+/** A real calendar date as YYYY-MM-DD, or an ISO instant starting with one. */
+function isIsoDate(v: unknown): v is string {
+  if (!isString(v)) return false
+  const m = ISO_DATE.exec(v)
+  if (!m || Number.isNaN(Date.parse(v))) return false
+  const day = new Date(`${m[1]}T00:00:00Z`)
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === m[1]
+}
 
 function checkTrade(t: unknown): asserts t is Trade {
   if (
     !isObject(t) ||
     !isString(t.id) ||
-    !isString(t.date) ||
+    !isIsoDate(t.date) ||
     !isString(t.listingId) ||
     (t.side !== 'BUY' && t.side !== 'SELL') ||
-    !isNumber(t.qty) ||
-    !isNumber(t.price) ||
+    !isPositive(t.qty) ||
+    !isPositive(t.price) ||
     !isString(t.currency) ||
-    !isNumber(t.fxToBase) ||
+    !isPositive(t.fxToBase) ||
     !isObject(t.costs) ||
-    !['commission', 'fxSpread', 'stampDuty', 'total'].every((k) => isNumber((t.costs as Record<string, unknown>)[k])) ||
+    !['commission', 'fxSpread', 'stampDuty', 'total'].every((k) => isNonNegative((t.costs as Record<string, unknown>)[k])) ||
     (t.source !== 'plan' && t.source !== 'manual') ||
     (t.reason !== undefined && !isString(t.reason))
   ) {
@@ -79,7 +92,7 @@ function checkCash(c: unknown): asserts c is CashMove {
     !isObject(c) ||
     !isString(c.id) ||
     !isString(c.date) ||
-    !isNumber(c.amountBase) ||
+    !isNonNegative(c.amountBase) ||
     !['contribution', 'deposit', 'custody_fee', 'withdrawal'].includes(c.kind as string)
   ) {
     throw invalid('un movimento di cassa non ha il formato atteso')
@@ -145,6 +158,11 @@ function parseExport(json: string): Snapshot {
   cash.forEach(checkCash)
   checkUniqueIds(trades as Trade[], 'operazioni')
   checkUniqueIds(cash as CashMove[], 'movimenti di cassa')
+  try {
+    positions(trades as Trade[])
+  } catch {
+    throw invalid('una vendita supera le quote possedute alla sua data')
+  }
   if (settings !== null) checkSettings(settings)
   if (meta !== undefined) checkMeta(meta)
   return {

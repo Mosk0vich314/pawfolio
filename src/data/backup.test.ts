@@ -27,6 +27,18 @@ describe('exportAll / importAll', () => {
     expect(await getSettings()).toEqual(settings({ lastRebalanceSuggestion: '2026-06-01' }))
   })
 
+  it('accepts trades dated with an ISO instant and a sale of everything held', async () => {
+    const json = JSON.stringify({
+      schemaVersion: 1,
+      exportedAt: 'x',
+      trades: [trade('b', { date: '2026-11-03T09:30:00.000Z' }), trade('s', { date: '2026-11-04', side: 'SELL', qty: 2 })],
+      cash: [cashMove('c', { amountBase: 0 })],
+      settings: null,
+    })
+    await importAll(json)
+    expect((await listTrades()).map((t) => t.id)).toEqual(['b', 's'])
+  })
+
   it('round-trips a deposit outside the plan', async () => {
     await putCash(cashMove('d1', { kind: 'deposit', amountBase: 50 }))
     const json = await exportAll()
@@ -145,6 +157,18 @@ describe('import rejects invalid file and keeps data', () => {
     ['trade with NaN-like qty', JSON.stringify({ ...valid(), trades: [{ ...trade('x'), qty: 'two' }] })],
     ['duplicate trade ids', JSON.stringify({ ...valid(), trades: [trade('x'), trade('x')] })],
     ['cash with bad kind', JSON.stringify({ ...valid(), cash: [{ ...cashMove('c'), kind: 'gift' }] })],
+    ['trade with a date that is not ISO', JSON.stringify({ ...valid(), trades: [trade('x', { date: '03.11.2026' })] })],
+    ['trade with an impossible date', JSON.stringify({ ...valid(), trades: [trade('x', { date: '2026-02-30' })] })],
+    ['trade with zero quantity', JSON.stringify({ ...valid(), trades: [trade('x', { qty: 0 })] })],
+    ['trade with a negative quantity', JSON.stringify({ ...valid(), trades: [trade('x', { qty: -2 })] })],
+    ['trade with zero price', JSON.stringify({ ...valid(), trades: [trade('x', { price: 0 })] })],
+    ['trade with zero FX rate', JSON.stringify({ ...valid(), trades: [trade('x', { fxToBase: 0 })] })],
+    ['trade with negative costs', JSON.stringify({ ...valid(), trades: [trade('x', { costs: { commission: -1, stampDuty: 0, fxSpread: 0, total: -1 } })] })],
+    ['cash with a negative amount', JSON.stringify({ ...valid(), cash: [cashMove('c', { amountBase: -5 })] })],
+    [
+      'a sale of more than was held on its date',
+      JSON.stringify({ ...valid(), trades: [trade('b', { date: '2026-11-03', qty: 2 }), trade('s', { date: '2026-11-01', side: 'SELL', qty: 1 })] }),
+    ],
     ['settings without plan', JSON.stringify({ ...valid(), settings: { ...settings(), plan: undefined } })],
     ['settings with a text horizon', JSON.stringify({ ...valid(), settings: { ...settings(), horizonYears: '20' } })],
     ['meta not an object', JSON.stringify({ ...valid(), meta: [] })],
