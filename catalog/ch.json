@@ -1,0 +1,460 @@
+[
+  {
+    "id": "IE00B3RBWM25:SIX:CHF",
+    "isin": "IE00B3RBWM25",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "VWRL.SW",
+    "historyYahoo": "VWRL.SW",
+    "historyCurrency": "CHF",
+    "name": "Vanguard FTSE All-World UCITS ETF (USD) Distributing",
+    "issuer": "Vanguard",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "FTSE All-World Index",
+    "domicile": "IE",
+    "ter": 0.0014,
+    "distribution": "dist",
+    "inception": "2012-05-22",
+    "isNew": false,
+    "holdings": "Azioni di aziende grandi e medie di paesi sviluppati ed emergenti.",
+    "sources": [
+      {
+        "url": "https://fund-docs.vanguard.com/FTSE_All-World_UCITS_ETF_USD_Distributing_9505_CH_RET_EN.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00B3RBWM25",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00B6R52259:SIX:CHF",
+    "isin": "IE00B6R52259",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "SSAC.SW",
+    "historyYahoo": "SSAC.SW",
+    "historyCurrency": "CHF",
+    "name": "iShares MSCI All Country World UCITS ETF USD (Acc)",
+    "issuer": "iShares (BlackRock)",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "MSCI All Country World Index (Net)",
+    "domicile": "IE",
+    "ter": 0.002,
+    "distribution": "acc",
+    "inception": "2011-10-21",
+    "isNew": false,
+    "holdings": "Azioni di aziende di paesi sviluppati ed emergenti di tutto il mondo.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/ssac-ishares-msci-all-country-world-ucits-etf-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00B6R52259",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/SSAC.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00B3YLTY66:SIX:USD",
+    "isin": "IE00B3YLTY66",
+    "exchange": "SIX",
+    "currency": "USD",
+    "yahoo": "IMID.SW",
+    "historyYahoo": "SPYI.DE",
+    "historyCurrency": "EUR",
+    "name": "State Street SPDR MSCI All Country World Investable Market UCITS ETF (Acc)",
+    "issuer": "State Street SPDR",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "MSCI ACWI IMI Index (Net Total Return)",
+    "domicile": "IE",
+    "ter": 0.0017,
+    "distribution": "acc",
+    "inception": "2011-05-13",
+    "isNew": false,
+    "holdings": "Azioni di aziende grandi, medie e piccole di paesi sviluppati ed emergenti.",
+    "sources": [
+      {
+        "url": "https://www.ssga.com/library-content/products/factsheets/etfs/emea/factsheet-emea-en_gb-spyi-gy.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00B3YLTY66",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/IMID.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/SPYI.DE?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00B4L5Y983:SIX:USD",
+    "isin": "IE00B4L5Y983",
+    "exchange": "SIX",
+    "currency": "USD",
+    "yahoo": "SWDA.SW",
+    "historyYahoo": "SWDA.SW",
+    "historyCurrency": "USD",
+    "name": "iShares Core MSCI World UCITS ETF USD (Acc)",
+    "issuer": "iShares (BlackRock)",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "MSCI World Index (Net)",
+    "domicile": "IE",
+    "ter": 0.002,
+    "distribution": "acc",
+    "inception": "2009-09-25",
+    "isNew": false,
+    "holdings": "Azioni di aziende dei paesi sviluppati, senza i paesi emergenti.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/swda-ishares-core-msci-world-ucits-etf-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00B4L5Y983",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWDA.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00BKM4GZ66:SIX:USD",
+    "isin": "IE00BKM4GZ66",
+    "exchange": "SIX",
+    "currency": "USD",
+    "yahoo": "EIMI.SW",
+    "historyYahoo": "EIMI.L",
+    "historyCurrency": "USD",
+    "name": "iShares Core MSCI EM IMI UCITS ETF USD (Acc)",
+    "issuer": "iShares (BlackRock)",
+    "role": "equity_em",
+    "breadth": "broad",
+    "index": "MSCI Emerging Markets Investable Market Index (USD) (Net)",
+    "domicile": "IE",
+    "ter": 0.0018,
+    "distribution": "acc",
+    "inception": "2014-05-30",
+    "isNew": false,
+    "holdings": "Azioni di aziende grandi, medie e piccole dei paesi emergenti.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/eimi-ishares-core-msci-em-imi-ucits-etf-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00BKM4GZ66",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/EIMI.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/EIMI.L?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00B3VVMM84:SIX:CHF",
+    "isin": "IE00B3VVMM84",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "VFEM.SW",
+    "historyYahoo": "VFEM.SW",
+    "historyCurrency": "CHF",
+    "name": "Vanguard FTSE Emerging Markets UCITS ETF (USD) Distributing",
+    "issuer": "Vanguard",
+    "role": "equity_em",
+    "breadth": "broad",
+    "index": "FTSE Emerging Index",
+    "domicile": "IE",
+    "ter": 0.0017,
+    "distribution": "dist",
+    "inception": "2012-05-22",
+    "isNew": false,
+    "holdings": "Azioni di aziende grandi e medie dei paesi emergenti.",
+    "sources": [
+      {
+        "url": "https://fund-docs.vanguard.com/FTSE_Emerging_Markets_UCITS_ETF_USD_Distributing_9507_CH_RET_EN.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00B3VVMM84",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VFEM.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "CH0237935652:SIX:CHF",
+    "isin": "CH0237935652",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "CHSPI.SW",
+    "historyYahoo": "CHSPI.SW",
+    "historyCurrency": "CHF",
+    "name": "iShares Core SPI ETF (CH)",
+    "issuer": "iShares (BlackRock)",
+    "role": "equity_ch",
+    "breadth": "narrow",
+    "index": "Switzerland SPI Index (CHF)",
+    "domicile": "CH",
+    "ter": 0.001,
+    "distribution": "dist",
+    "inception": "2014-04-28",
+    "isNew": false,
+    "holdings": "Azioni svizzere grandi, medie e piccole quotate alla borsa SIX.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/chspi-ishares-core-spi-etf-ch-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=CH0237935652",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CHSPI.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "CH0226976816:SIX:CHF",
+    "isin": "CH0226976816",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "CHCORP.SW",
+    "historyYahoo": "CHCORP.SW",
+    "historyCurrency": "CHF",
+    "name": "iShares Core CHF Corporate Bond ETF (CH)",
+    "issuer": "iShares (BlackRock)",
+    "role": "bond_chf",
+    "breadth": "narrow",
+    "index": "Swiss Bond Index Corporate TR",
+    "domicile": "CH",
+    "ter": 0.0015,
+    "distribution": "dist",
+    "inception": "2014-01-14",
+    "isNew": false,
+    "holdings": "Obbligazioni di aziende in franchi svizzeri, di buona qualità (investment grade).",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/chcorp-ishares-core-chf-corporate-bond-etf-ch-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=CH0226976816",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CHCORP.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "CH0016999846:SIX:CHF",
+    "isin": "CH0016999846",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "CSBGC7.SW",
+    "historyYahoo": "CSBGC7.SW",
+    "historyCurrency": "CHF",
+    "name": "iShares Swiss Domestic Government Bond 3-7 ETF (CH)",
+    "issuer": "iShares (BlackRock)",
+    "role": "bond_chf",
+    "breadth": "narrow",
+    "index": "SBI Domestic Government Mid Price 3-7 Total Return Index",
+    "domicile": "CH",
+    "ter": 0.0015,
+    "distribution": "dist",
+    "inception": "2003-11-18",
+    "isNew": false,
+    "holdings": "Obbligazioni della Confederazione con scadenza tra 3 e 7 anni; a fine novembre 2026 erano solo 4 titoli.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/literature/fact-sheet/csbgc7-ishares-swiss-domestic-government-bond-3-7-etf-ch-fund-fact-sheet-en-ch.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=CH0016999846",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/CSBGC7.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00BD1JRY91:SIX:CHF",
+    "isin": "IE00BD1JRY91",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "AGGS.SW",
+    "historyYahoo": "AGGS.SW",
+    "historyCurrency": "CHF",
+    "name": "iShares Core Global Aggregate Bond UCITS ETF CHF Hedged (Acc)",
+    "issuer": "iShares (BlackRock)",
+    "role": "bond_global_chf_hedged",
+    "breadth": "broad",
+    "index": "Bloomberg Global Aggregate Bond Index (classe coperta in CHF)",
+    "domicile": "IE",
+    "ter": 0.001,
+    "distribution": "acc",
+    "inception": "2018-03-14",
+    "isNew": false,
+    "holdings": "Obbligazioni di stati e aziende di tutto il mondo, di buona qualità, con il cambio coperto in franchi.",
+    "sources": [
+      {
+        "url": "https://www.ishares.com/ch/individual/en/products/295830/ishares-core-global-aggregate-bond-ucits-etf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00BD1JRY91",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/AGGS.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE00BG47KF31:SIX:CHF",
+    "isin": "IE00BG47KF31",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "VAGX.SW",
+    "historyYahoo": "VAGX.SW",
+    "historyCurrency": "CHF",
+    "name": "Vanguard Global Aggregate Bond UCITS ETF CHF Hedged Accumulating",
+    "issuer": "Vanguard",
+    "role": "bond_global_chf_hedged",
+    "breadth": "broad",
+    "index": "Bloomberg Global Aggregate Float Adjusted and Scaled Index in CHF",
+    "domicile": "IE",
+    "ter": 0.0008,
+    "distribution": "acc",
+    "inception": "2021-09-14",
+    "isNew": false,
+    "holdings": "Obbligazioni statali e di buona qualità di tutto il mondo, con il cambio coperto in franchi.",
+    "sources": [
+      {
+        "url": "https://fund-docs.vanguard.com/Global_Aggregate_Bond_UCITS_ETF_CHF_Hedged_Accumulating_9750_CH_RET_EN.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE00BG47KF31",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VAGX.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE000VAHT5T0:SIX:CHF",
+    "isin": "IE000VAHT5T0",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "VALL.SW",
+    "historyYahoo": "VALU.L",
+    "historyCurrency": "USD",
+    "name": "Vanguard FTSE Global All-Cap UCITS ETF USD Acc",
+    "issuer": "Vanguard",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "FTSE Global All Cap Index",
+    "domicile": "IE",
+    "ter": 0.0007,
+    "distribution": "acc",
+    "inception": "2026-08-18",
+    "isNew": true,
+    "holdings": "Azioni di aziende grandi, medie e piccole di paesi sviluppati ed emergenti.",
+    "sources": [
+      {
+        "url": "https://fund-docs.vanguard.com/FTSE_Global_All-Cap_UCITS_ETF_USD_Acc_E161_CH_RET_EN.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE000VAHT5T0",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VALL.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VALU.L?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "IE000CVUM3N6:SIX:CHF",
+    "isin": "IE000CVUM3N6",
+    "exchange": "SIX",
+    "currency": "CHF",
+    "yahoo": "VALLD.SW",
+    "historyYahoo": "VACD.L",
+    "historyCurrency": "USD",
+    "name": "Vanguard FTSE Global All-Cap UCITS ETF USD Dist",
+    "issuer": "Vanguard",
+    "role": "equity_global",
+    "breadth": "broad",
+    "index": "FTSE Global All Cap Index",
+    "domicile": "IE",
+    "ter": 0.0007,
+    "distribution": "dist",
+    "inception": "2026-08-18",
+    "isNew": true,
+    "holdings": "Azioni di aziende grandi, medie e piccole di paesi sviluppati ed emergenti.",
+    "sources": [
+      {
+        "url": "https://fund-docs.vanguard.com/FTSE_Global_All-Cap_UCITS_ETF_USD_Dist_E162_CH_RET_EN.pdf",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://www.six-group.com/fqs/snap.json?select=ISIN,ValorSymbol,TradingBaseCurrency,ShortName,ClosingPrice,ClosingPerformance&where=ISIN=IE000CVUM3N6",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VALLD.SW?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://query2.finance.yahoo.com/v8/finance/chart/VACD.L?range=max&interval=1d",
+        "accessed": "2026-12-13"
+      }
+    ]
+  }
+]

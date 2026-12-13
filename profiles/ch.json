@@ -1,0 +1,179 @@
+{
+  "id": "ch",
+  "currency": "CHF",
+  "stampDuty": {
+    "domestic": 0.00075,
+    "foreign": 0.0015,
+    "sources": [
+      {
+        "url": "https://www.estv.admin.ch/de/umsatzabgabe-kurz-erklaert",
+        "accessed": "2026-12-13"
+      },
+      {
+        "url": "https://finpension.ch/en/knowledge/stamp-duty-switzerland",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  "brokers": [
+    {
+      "id": "neobroker",
+      "label": "Neobroker con piano di risparmio (Yuh)",
+      "commission": {
+        "fixed": 0,
+        "pct": 0.005,
+        "min": 1
+      },
+      "fxSpreadPct": 0.0095,
+      "custodyPctYear": 0,
+      "fractional": true,
+      "foreignBroker": false,
+      "sources": [
+        {
+          "url": "https://www.yuh.com/en/pricing/",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://www.yuh.com/en/app/invest/etf-savings-plan/",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "label": "Banca tradizionale (UBS key4 trading)",
+      "commission": {
+        "fixed": 0,
+        "pct": 0.0075,
+        "min": 10
+      },
+      "fxSpreadPct": 0.017,
+      "custodyPctYear": 0.0035,
+      "fractional": false,
+      "foreignBroker": false,
+      "sources": [
+        {
+          "url": "https://www.ubs.com/ch/de/services/investments/products/key4-trading.html",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://www.ubs.com/ch/de/help/key4/trading.html",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "foreign",
+      "label": "Broker estero (Interactive Brokers)",
+      "commission": {
+        "fixed": 0,
+        "pct": 0.0005,
+        "min": 5
+      },
+      "fxSpreadPct": 0.0017,
+      "custodyPctYear": 0,
+      "fractional": false,
+      "foreignBroker": true,
+      "sources": [
+        {
+          "url": "https://www.interactivebrokers.com/en/pricing/commissions-stocks.php",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://www.interactivebrokers.com/en/pricing/commissions-spot-currencies.php",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://www.interactivebrokers.com/en/pricing/commissions-home.php",
+          "accessed": "2026-12-13"
+        }
+      ]
+    }
+  ],
+  "benchmarkListingId": "IE00B3RBWM25:SIX:CHF",
+  "worldWeightOfHome": {
+    "value": 0.021,
+    "sources": [
+      {
+        "url": "https://research.ftserussell.com/Analytics/FactSheets/Home/DownloadSingleIssue/GAE?issueName=AWORLDS",
+        "accessed": "2026-12-13"
+      }
+    ]
+  },
+  "notes": [
+    {
+      "id": "tax-fund-income",
+      "title": "I redditi dei fondi",
+      "body": "Dividendi e interessi di un fondo sono reddito imponibile ogni anno, anche quando il fondo li reinveste (fondi ad accumulazione). Nota semplificata, non è consulenza fiscale.",
+      "sources": [
+        {
+          "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-1-einkunfte-aus-beweglichem-vermogen",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "tax-capital-gains",
+      "title": "Gli utili di capitale",
+      "body": "Se gestisci il tuo patrimonio privato, gli utili realizzati vendendo titoli sono esenti da imposta. Chi commercia titoli in modo professionale è tassato in un altro modo. Nota semplificata, non è consulenza fiscale.",
+      "sources": [
+        {
+          "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/7842b5aa-2327-40e6-a318-b333f9bf2502",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "tax-wealth",
+      "title": "L'imposta sul patrimonio",
+      "body": "I titoli contano nel patrimonio imponibile al valore del 31 dicembre, secondo la lista dei corsi ICTax della Confederazione. Nota semplificata, non è consulenza fiscale.",
+      "sources": [
+        {
+          "url": "https://www.estv.admin.ch/de/kurslisten-ictax",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "domicile-ie",
+      "title": "Fondo irlandese",
+      "body": "Sui dividendi delle aziende USA il fondo paga il 15% di ritenuta, che resta persa dentro il fondo e tu non puoi recuperare.",
+      "sources": [
+        {
+          "url": "https://finpension.ch/en/knowledge/best-fund-domicile",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "domicile-ch",
+      "title": "Fondo svizzero",
+      "body": "Il fondo trattiene il 35% di imposta preventiva sui redditi. Puoi recuperarla se dichiari il fondo e i suoi redditi nella dichiarazione d'imposta.",
+      "sources": [
+        {
+          "url": "https://www.estv.admin.ch/de/verrechnungssteuer",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://finpension.ch/en/knowledge/best-fund-domicile",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "title": "Se la banca fallisce",
+      "body": "La liquidità in una banca svizzera è protetta fino a CHF 100'000 per cliente e banca. I titoli in deposito restano tuoi e non entrano nel fallimento della banca. Il denaro presso un istituto fintech senza licenza bancaria non ha questa protezione.",
+      "sources": [
+        {
+          "url": "https://www.esisuisse.ch/de",
+          "accessed": "2026-12-13"
+        },
+        {
+          "url": "https://www.konsumentenschutz.ch/online-ratgeber/bankenkonkurs-ihre-spargelder-absichern/",
+          "accessed": "2026-12-13"
+        }
+      ]
+    }
+  ]
+}
