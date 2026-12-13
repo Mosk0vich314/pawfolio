@@ -170,6 +170,15 @@ describe('buildHome', () => {
     expect(h.value?.month?.amount).toBeCloseTo(100.6, 6)
   })
 
+  it('shows a visible error, not an empty value, when a sale sells more than was held on its date', () => {
+    const bad = { ...trades[0], id: 'bad', date: '2026-10-01', side: 'SELL' as const, qty: 3 }
+    const home = buildHome(data({ trades: [...trades, bad] }))
+    expect(home.unreadable).toBe(true)
+    expect(home.value).toBeNull()
+    expect(buildHome(data()).unreadable).toBe(false)
+    expect(buildForecastInput(data({ trades: [...trades, bad] }))).toEqual({ kind: 'unreadable' })
+  })
+
   it('leaves the period change empty when a start price is unknown', () => {
     const h = buildHome(data({ histories: {} }))
     expect(h.value?.total).toBeCloseTo(2618.92, 6)

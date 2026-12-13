@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { vi } from 'vitest'
 import { reviewDecision } from '../domain/diary'
 import type { Trade } from '../domain/portfolio'
 import { Diary } from './Diary'
@@ -63,6 +64,24 @@ describe('buildDiary', () => {
     expect(screen.queryByText(/Acquisto del piano/)).not.toBeInTheDocument()
   })
 
+  it('offers to undo only the last trade recorded from the trade screen', () => {
+    expect(buildDiary(data()).map((e) => [e.id, e.undoable])).toEqual([
+      ['m2', true],
+      ['m1', false],
+    ])
+    // Ids made by newId carry the time they were recorded: a back-dated sale recorded last is the one to undo.
+    const at = (ms: number) => `t-${ms.toString(36)}-abcd1234`
+    const late = { ...manualSell, id: at(Date.UTC(2026, 11, 11)), date: '2026-11-20' }
+    const early = { ...manualBuy, id: at(Date.UTC(2026, 11, 12)), date: '2026-05-04' }
+    expect(buildDiary(data({ trades: [...trades, early, late] })).find((e) => e.undoable)?.id).toBe(early.id)
+  })
+
+  it('does not offer to undo a buy whose removal would leave a later sale without shares', () => {
+    const sell = { ...manualSell, id: 's', listingId: manualBuy.listingId, date: '2026-06-01', qty: 2, reason: '' , source: 'plan' as const }
+    const entries = buildDiary(data({ trades: [manualBuy, sell] }))
+    expect(entries.find((e) => e.id === manualBuy.id)?.undoable).toBe(false)
+  })
+
   it('says when the comparison cannot be made', () => {
     const e = buildDiary(data({ histories: {} })).find((x) => x.id === 'm1')!
     expect(e.review).toBeNull()
@@ -80,6 +99,28 @@ describe('Diary', () => {
     expect(within(items[1]).getByText(/Acquisto · 04.05.2026 · SWDA/)).toBeInTheDocument()
     expect(within(items[1]).getByText('Con VWRL.SW')).toBeInTheDocument()
     expect(within(items[1]).getByText('La tua scelta')).toBeInTheDocument()
+  })
+
+  it('asks for confirmation before undoing the last trade, then says it is done', async () => {
+    const onUndo = vi.fn().mockResolvedValue(undefined)
+    render(<Diary entries={buildDiary(data())} base="CHF" onUndo={onUndo} />)
+    expect(screen.getAllByRole('button', { name: 'Annulla questa operazione' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla questa operazione' }))
+    expect(screen.getByText(/sarà cancellata/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'No, tienila' }))
+    expect(onUndo).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla questa operazione' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sì, cancellala' }))
+    expect(onUndo).toHaveBeenCalledWith('m2')
+    expect(await screen.findByText('Operazione cancellata.')).toBeInTheDocument()
+  })
+
+  it('shows why an undo failed', async () => {
+    const onUndo = vi.fn().mockRejectedValue(new Error('Disco pieno.'))
+    render(<Diary entries={buildDiary(data())} base="CHF" onUndo={onUndo} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla questa operazione' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sì, cancellala' }))
+    expect(await screen.findByText('Disco pieno.')).toBeInTheDocument()
   })
 
   it('explains the diary when it is empty', () => {

@@ -12,6 +12,7 @@ import {
   recordTrade,
   savePlan,
   saveToken,
+  undoTrade,
 } from './actions'
 import { NOW, VWRL, settings } from './test-fixtures'
 
@@ -115,5 +116,14 @@ describe('markReminderShown / saveToken', () => {
     expect((await getSettings())?.githubToken).toBe('github_pat_X')
     await saveToken(null, NOW)
     expect((await getSettings())?.githubToken).toBeUndefined()
+  })
+})
+
+describe('undoTrade', () => {
+  it('deletes one trade and leaves the others', async () => {
+    await recordTrade(trade('a'))
+    await recordTrade(trade('b'))
+    await undoTrade('b')
+    expect((await listTrades()).map((t) => t.id)).toEqual(['a'])
   })
 })

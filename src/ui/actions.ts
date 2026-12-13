@@ -1,6 +1,6 @@
 // Writes to IndexedDB on behalf of the screens. The screens never touch storage themselves: App calls these and
 // then reloads the data (ruling R-20).
-import { getMeta, getSettings, openDb, saveSettings, setMeta, updateSettings } from '../data/db'
+import { deleteTrade, getMeta, getSettings, openDb, saveSettings, setMeta, updateSettings } from '../data/db'
 import type { CustomListing, PlanChange, Settings } from '../data/db'
 import { monthKey } from '../domain/plan'
 import type { PlanSettings } from '../domain/plan'
@@ -68,6 +68,11 @@ export async function recordDeposit(amount: number, date: string): Promise<void>
 
 export async function recordTrade(t: Trade): Promise<void> {
   await (await openDb()).put('trades', t)
+}
+
+/** Deletes a mistaken trade (the diary offers it for the last one recorded). */
+export async function undoTrade(id: string): Promise<void> {
+  await deleteTrade(id)
 }
 
 /** Remembers a Yahoo symbol added by the user (upper case, once) [R-27]. */

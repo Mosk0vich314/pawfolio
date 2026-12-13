@@ -85,6 +85,8 @@ export interface HomeView {
   cat: CatView
   /** No trades and no cash movements yet. */
   empty: boolean
+  /** The trades cannot be replayed (a sale sells more than was held on its date): no value can be computed. */
+  unreadable: boolean
   priceProblem: 'offline' | 'no-prices' | null
   value: null | { base: string; total: number; month: Change | null; ytd: Change | null }
   pricesNote: string | null
@@ -94,6 +96,7 @@ export interface HomeView {
 
 export type ForecastInput =
   | { kind: 'empty' }
+  | { kind: 'unreadable' }
   | { kind: 'no-history'; missing: string[] }
   | { kind: 'too_short'; limiting: string[]; years: number }
   | {
@@ -253,19 +256,33 @@ export function baseHistory(l: CatalogEntry, d: AppData, base: string): Series |
   return fx ? convertSeries(closes, fx) : null
 }
 
-/** Positions, cash and valuation now (with the last known quotes); null valuation without quotes or with bad trades. */
+/**
+ * Positions, cash and valuation now (with the last known quotes); null valuation without quotes or with bad trades,
+ * flagged `unreadable` when the trades cannot be replayed.
+ */
 export function portfolioNow(d: AppData): {
   byId: Map<string, CatalogEntry>
   positions: Map<string, { qty: number; costBase: number }>
   cash: number
   valuation: Valuation | null
+  unreadable: boolean
 } {
   const { base } = effectiveSettings(d.settings)
   const byId = new Map(d.listings.map((l) => [l.id, l]))
   const pos = knownPositions(d.trades, byId)
   const c = cash(d.trades, d.moves)
-  return { byId, positions: pos ?? new Map(), cash: c, valuation: d.quotes && pos ? valuation(pos, d.quotes, d.listings, base, c) : null }
+  return {
+    byId,
+    positions: pos ?? new Map(),
+    cash: c,
+    valuation: d.quotes && pos ? valuation(pos, d.quotes, d.listings, base, c) : null,
+    unreadable: pos === null,
+  }
 }
+
+/** Why nothing can be computed when the trades cannot be replayed; points to the export and to the diary's undo. */
+export const UNREADABLE_MESSAGE =
+  "Dati del portafoglio non leggibili: un'operazione vende più quote di quante ne possedevi alla sua data, quindi valore, piano e proiezione non si possono calcolare."
 
 /** Open positions on listings the app knows; unknown listings (no catalog entry) are left out instead of failing. */
 function knownPositions(trades: Trade[], byId: Map<string, CatalogEntry>): Map<string, { qty: number; costBase: number }> | null {
@@ -471,6 +488,7 @@ export function buildHome(d: AppData): HomeView {
     monthLabel: monthYear(d.now),
     cat: catView(d, val, byId, base),
     empty,
+    unreadable: pos === null,
     priceProblem: d.quotesProblem,
     value: null,
     pricesNote: d.quotes ? downloadedLine(d.quotes.generatedAt, d.now) : null,
@@ -517,7 +535,9 @@ function worstTwelveMonths(returns: number[]): number {
 export function buildForecastInput(d: AppData): ForecastInput {
   const { base, plan, presetId } = effectiveSettings(d.settings)
   const byId = new Map(d.listings.map((l) => [l.id, l]))
-  const pos = knownPositions(d.trades, byId) ?? new Map()
+  const known = knownPositions(d.trades, byId)
+  if (!known) return { kind: 'unreadable' }
+  const pos = known
   const val = valuation(pos, d.quotes ?? EMPTY_QUOTES, d.listings, base, cash(d.trades, d.moves))
 
   let weights: Record<string, number> = Object.fromEntries(val.items.filter((i) => i.valueBase > 0).map((i) => [i.listingId, i.valueBase]))

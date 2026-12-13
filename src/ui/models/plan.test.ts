@@ -23,6 +23,14 @@ const ids = (() => {
   return (p: string) => `${p}${++n}`
 })
 
+describe('unreadable portfolio data', () => {
+  it('does not blame the prices when a sale sells more than was held', () => {
+    const bad = { ...trades[0], id: 'bad', date: '2026-10-01', side: 'SELL' as const, qty: 3 }
+    const p = previewContribution(data({ trades: [...trades, bad], ...pendingMonth }), 500)
+    expect(p.error).toMatch(/Dati del portafoglio non leggibili/)
+  })
+})
+
 describe('buildPlanView', () => {
   it('without a plan offers the catalog to set one up', () => {
     const v = buildPlanView(data({ settings: null }))

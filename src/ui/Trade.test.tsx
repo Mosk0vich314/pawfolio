@@ -7,18 +7,35 @@ import type { TradeContext } from './models/trade'
 import { PROFILE, presetOf } from './profile'
 import { SWDA, VWRL } from './test-fixtures'
 
-const ctx = (over: Partial<TradeContext> = {}): TradeContext => ({
-  entry: VWRL,
+const buy = (entry: TradeContext['entry'], qty: number, date: string, id = `b-${date}`): TradeRecord => ({
+  id,
+  date,
+  listingId: entry.id,
   side: 'BUY',
-  base: 'CHF',
+  qty,
+  price: 100,
+  currency: entry.currency,
   fxToBase: 1,
-  cash: 1000,
-  held: 10,
-  preset: presetOf('neobroker'),
-  profile: PROFILE,
-  today: '2026-12-11',
-  ...over,
+  costs: { commission: 0, fxSpread: 0, stampDuty: 0, total: 0 },
+  source: 'plan',
 })
+
+/** A context whose trades hold `held` shares of the entry, bought on 5 January 2026, unless trades are given. */
+const ctx = (over: Partial<TradeContext> = {}): TradeContext => {
+  const c = {
+    entry: VWRL,
+    side: 'BUY' as const,
+    base: 'CHF',
+    fxToBase: 1,
+    cash: 1000,
+    held: 10,
+    preset: presetOf('neobroker'),
+    profile: PROFILE,
+    today: '2026-12-11',
+    ...over,
+  }
+  return { ...c, trades: over.trades ?? [buy(c.entry, c.held, '2026-01-05')] }
+}
 
 const renderTrade = (c = ctx(), series: Series | null = null, onConfirm = vi.fn().mockResolvedValue(undefined)) => {
   render(<Trade ctx={c} quotePrice={150} series={series} onConfirm={onConfirm} />)
@@ -105,6 +122,31 @@ describe('Trade', () => {
     expect(confirm).toBeDisabled()
     type(/Perché/, 'Mi servono i soldi')
     expect(confirm).toBeEnabled()
+  })
+
+  it('checks a back-dated sale against what was held on that date', () => {
+    renderTrade(ctx({ side: 'SELL', held: 10, trades: [buy(VWRL, 10, '2026-12-01')] }))
+    type('Quantità', '5')
+    type('Data', '2026-11-20')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra i costi' }))
+    expect(screen.getByText('Il 20.11.2026 ne possedevi solo 0: non puoi venderne di più.')).toBeInTheDocument()
+    expect(screen.queryByText('Commissione')).toBeNull()
+
+    type('Data', '2026-12-02')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra i costi' }))
+    expect(screen.getByText('Commissione')).toBeInTheDocument()
+  })
+
+  it('refuses a back-dated sale that would leave a later sale without enough shares', () => {
+    const sold: TradeRecord = { ...buy(VWRL, 9, '2026-11-20', 's1'), side: 'SELL' }
+    const trades = [buy(VWRL, 10, '2026-11-01'), sold, buy(VWRL, 5, '2026-12-01')]
+    renderTrade(ctx({ side: 'SELL', held: 6, trades }))
+    type('Quantità', '3')
+    type('Data', '2026-11-10')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra i costi' }))
+    expect(
+      screen.getByText('Con questa vendita, quella del 20.11.2026 venderebbe più quote di quante ne possedevi: riduci la quantità o cambia la data.'),
+    ).toBeInTheDocument()
   })
 
   it('converts a foreign currency line and charges the FX spread', () => {

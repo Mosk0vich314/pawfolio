@@ -2,6 +2,7 @@ import { FanChart } from './components/FanChart'
 import { MethodLine } from './components/MethodLine'
 import { Segmented } from './components/Segmented'
 import { percent, roundedAmount, shortMoney, signedPct, valuesLabel } from './format'
+import { UNREADABLE_MESSAGE } from './model'
 import type { ProjectionState } from './model'
 
 const LEGEND = {
@@ -21,6 +22,8 @@ function Body({ state, base, horizon, real, startYear }: { state: ProjectionStat
       return <p className="note">Ancora niente da proiettare: fai il primo versamento o imposta il piano mensile.</p>
     case 'failed':
       return <p className="warn">Proiezione non disponibile.</p>
+    case 'unreadable':
+      return <p className="warn">{UNREADABLE_MESSAGE}</p>
     case 'no-history':
       return (
         <p className="warn">

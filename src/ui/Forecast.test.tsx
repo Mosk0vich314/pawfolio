@@ -114,6 +114,11 @@ describe('Forecast', () => {
     expect(screen.getByText(/CHSPI/)).toBeInTheDocument()
   })
 
+  it('says the portfolio data cannot be read instead of projecting cash only', () => {
+    renderForecast({ kind: 'unreadable' })
+    expect(screen.getByText(/Dati del portafoglio non leggibili/)).toBeInTheDocument()
+  })
+
   it('invites a first contribution when there is nothing to project', () => {
     renderForecast({ kind: 'empty' })
     expect(screen.getByText(/primo versamento/)).toBeInTheDocument()

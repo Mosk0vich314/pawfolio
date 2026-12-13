@@ -17,6 +17,7 @@ import {
   recordTrade,
   savePlan,
   saveToken,
+  undoTrade,
 } from './ui/actions'
 import { Catalog } from './ui/Catalog'
 import { Collection } from './ui/Collection'
@@ -202,6 +203,7 @@ export function App() {
             fxToBase,
             cash: now.cash,
             held: now.positions.get(entry.id)?.qty ?? 0,
+            trades: data.trades,
             preset: presetOf(s.presetId),
             profile: PROFILE,
             today: localDate(data.now),
@@ -216,7 +218,7 @@ export function App() {
     if (nav.tab === 'more' && nav.sub) {
       switch (nav.sub) {
         case 'diary':
-          return <Diary entries={buildDiary(data)} base={s.base} />
+          return <Diary entries={buildDiary(data)} base={s.base} onUndo={(id) => after(undoTrade(id))} />
         case 'collection':
           return <Collection slots={buildCollection(data)} />
         case 'learn':

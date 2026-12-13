@@ -13,6 +13,7 @@ const view = (over: Partial<HomeView> = {}): HomeView => ({
     detail: '14 mesi di piano. Prossimo traguardo: 24 mesi.',
   },
   empty: false,
+  unreadable: false,
   priceProblem: null,
   value: { base: 'CHF', total: 12480.35, month: { amount: 146.55, pct: 0.012 }, ytd: { amount: 1032.8, pct: 0.09 } },
   pricesNote: 'Prezzi scaricati oggi alle 17:47',
@@ -32,6 +33,14 @@ const renderHome = (v: HomeView = view(), projection: ProjectionState = ready, o
   )
 
 describe('Home', () => {
+  it('says plainly when the portfolio data cannot be read, and how to keep and fix them', () => {
+    renderHome(view({ unreadable: true, value: null, movers: null }), { kind: 'unreadable' })
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent(/dati del portafoglio non leggibili/i)
+    expect(alert).toHaveTextContent(/Esporta i dati/)
+    expect(alert).toHaveTextContent(/Diario/)
+  })
+
   it('shows the cat card with the mood photo and its line', () => {
     renderHome()
     expect(screen.getByRole('img', { name: 'Il tuo gatto, fiero' })).toHaveAttribute('src', '/pawfolio/cats/mood-proud.jpg')

@@ -20,6 +20,8 @@ export interface TradeContext {
   cash: number
   /** Quantity held now. */
   held: number
+  /** Every recorded trade: a sale is checked against what was held on its date, and against the later sales. */
+  trades: Trade[]
   preset: BrokerPreset
   profile: CountryProfile
   /** YYYY-MM-DD, Zurich. */
@@ -53,6 +55,29 @@ function validDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
 }
 
+/**
+ * Replays the listing's trades with a sale of `qty` on `date` added after the trades of that day: what was held just
+ * before it, and the first sale that would sell more than was held: this one (`later` null) or a later one.
+ */
+function replaySale(trades: Trade[], listingId: string, date: string, qty: number): { heldThen: number; fails: boolean; later: Trade | null } {
+  const sale = { date, listingId, side: 'SELL', qty } as Trade
+  const ordered = [...trades.filter((t) => t.listingId === listingId), sale]
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => a.t.date.slice(0, 10).localeCompare(b.t.date.slice(0, 10)) || a.i - b.i)
+  let held = 0
+  let heldThen = 0
+  for (const { t } of ordered) {
+    if (t === sale) heldThen = held
+    if (t.side === 'BUY') {
+      held += t.qty
+      continue
+    }
+    if (t.qty > held + QTY_EPSILON) return { heldThen, fails: true, later: t === sale ? null : t }
+    held = Math.max(0, held - t.qty)
+  }
+  return { heldThen, fails: false, later: null }
+}
+
 /** Validates the inputs (Italian messages) and, when they are fine, computes the amounts and costs. */
 export function checkTrade(input: TradeInput, ctx: TradeContext): { errors: string[]; ok: CheckedTrade | null } {
   const errors: string[] = []
@@ -66,6 +91,16 @@ export function checkTrade(input: TradeInput, ctx: TradeContext): { errors: stri
     errors.push('Con questo broker si comprano solo quote intere.')
   } else if (ctx.side === 'SELL' && qty > ctx.held + QTY_EPSILON) {
     errors.push(`Ne possiedi solo ${quantity(ctx.held)}: non puoi venderne di più.`)
+  } else if (ctx.side === 'SELL' && validDate(input.date)) {
+    // A back-dated sale must fit what was held on its date and leave enough for the sales after it.
+    const r = replaySale(ctx.trades, ctx.entry.id, input.date, qty)
+    if (r.fails && !r.later) {
+      errors.push(`Il ${shortDate(input.date)} ne possedevi solo ${quantity(r.heldThen)}: non puoi venderne di più.`)
+    } else if (r.later) {
+      errors.push(
+        `Con questa vendita, quella del ${shortDate(r.later.date.slice(0, 10))} venderebbe più quote di quante ne possedevi: riduci la quantità o cambia la data.`,
+      )
+    }
   }
   if (!(Number.isFinite(price) && price > 0)) errors.push('Il prezzo deve essere un numero maggiore di zero.')
   const fx = ctx.fxToBase

@@ -5,6 +5,7 @@ import { FanChart } from './components/FanChart'
 import { MethodLine } from './components/MethodLine'
 import { Movers } from './components/Movers'
 import { roundedAmount, signedAmount, signedPct, valuesLabel } from './format'
+import { UNREADABLE_MESSAGE } from './model'
 import type { Change, HomeView, ProjectionState } from './model'
 
 const PROBLEM = {
@@ -61,6 +62,16 @@ export function Home({
         <span className="muted">{view.monthLabel}</span>
       </header>
       <CatCard cat={view.cat} />
+
+      {view.unreadable && (
+        <section className="sec warn" role="alert">
+          <p>{UNREADABLE_MESSAGE}</p>
+          <p>
+            Esporta i dati da Altro › Impostazioni › Backup per conservarli, poi apri Altro › Diario: lì puoi annullare l'ultima
+            operazione registrata.
+          </p>
+        </section>
+      )}
 
       {problem && (
         <section className="problem">

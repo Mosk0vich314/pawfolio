@@ -6,7 +6,7 @@ import type { PlanSettings, PlannedOrder } from '../../domain/plan'
 import type { CashMove, Trade } from '../../domain/portfolio'
 import type { PlanChange } from '../../data/db'
 import { localDate, monthName, parseNumber } from '../format'
-import { effectiveSettings, planConfigured, portfolioNow, tickerOf } from '../model'
+import { UNREADABLE_MESSAGE, effectiveSettings, planConfigured, portfolioNow, tickerOf } from '../model'
 import type { AppData } from '../model'
 import { PROFILE, presetOf } from '../profile'
 
@@ -88,6 +88,7 @@ export function previewContribution(d: AppData, amount: number): ContributionPre
   if (!planConfigured(s.plan)) return fail('Imposta prima il piano.')
   if (!(Number.isFinite(amount) && amount > 0)) return fail("L'importo deve essere maggiore di zero.")
   const now = portfolioNow(d)
+  if (now.unreadable) return fail(`${UNREADABLE_MESSAGE} Nel Diario puoi annullare l'ultima operazione registrata.`)
   if (!d.quotes || !now.valuation) return fail('Prezzi non disponibili: il versamento si potrà confermare quando arrivano.')
   const missing = Object.keys(s.plan.targets)
     .filter((id) => {
