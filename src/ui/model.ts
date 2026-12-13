@@ -138,7 +138,8 @@ export interface ProjectionOptions {
 const EMPTY_QUOTES: QuotesFile = { generatedAt: '', quotes: {} }
 const RECENT_SALE_DAYS = 30
 const DAY_MS = 86_400_000
-const STREAK_GOALS = [3, 6, 12, 24]
+/** Month counts of the months_6 and months_12 milestones (src/domain/cat.ts), announced on the cat card. */
+const STREAK_GOALS = [6, 12]
 
 const CAT_ALT: Record<Mood, string> = {
   proud: 'Il tuo gatto, fiero',

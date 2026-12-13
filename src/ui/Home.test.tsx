@@ -10,7 +10,7 @@ const view = (over: Partial<HomeView> = {}): HomeView => ({
     image: '/pawfolio/cats/mood-proud.jpg',
     alt: 'Il tuo gatto, fiero',
     line: 'Il versamento di dicembre è fatto.',
-    detail: '14 mesi di piano. Prossimo traguardo: 24 mesi.',
+    detail: '4 mesi di piano. Prossimo traguardo: 6 mesi.',
   },
   empty: false,
   unreadable: false,

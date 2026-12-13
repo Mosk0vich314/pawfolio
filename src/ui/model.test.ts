@@ -129,7 +129,7 @@ describe('buildHome', () => {
     expect(cat.mood).toBe('proud')
     expect(cat.image).toMatch(/cats\/mood-proud\.jpg$/)
     expect(cat.line).toBe('Il versamento di dicembre è fatto.')
-    expect(cat.detail).toBe('2 mesi di piano. Prossimo traguardo: 3 mesi.')
+    expect(cat.detail).toBe('2 mesi di piano. Prossimo traguardo: 6 mesi.')
   })
 
   it('shows a waiting cat while the month is pending', () => {

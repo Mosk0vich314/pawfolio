@@ -10,12 +10,12 @@ describe('CatCard', () => {
           image: '/pawfolio/cats/mood-proud.jpg',
           alt: 'Il tuo gatto, fiero',
           line: 'Il versamento di dicembre è fatto.',
-          detail: '14 mesi di piano. Prossimo traguardo: 24 mesi.',
+          detail: '4 mesi di piano. Prossimo traguardo: 6 mesi.',
         }}
       />,
     )
     expect(screen.getByRole('img', { name: 'Il tuo gatto, fiero' })).toHaveAttribute('src', '/pawfolio/cats/mood-proud.jpg')
     expect(screen.getByText('Il versamento di dicembre è fatto.')).toBeInTheDocument()
-    expect(screen.getByText('14 mesi di piano. Prossimo traguardo: 24 mesi.')).toBeInTheDocument()
+    expect(screen.getByText('4 mesi di piano. Prossimo traguardo: 6 mesi.')).toBeInTheDocument()
   })
 })
