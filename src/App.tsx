@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { exportAll, importAll } from './data/backup'
+import { importAll } from './data/backup'
 import { dispatchPrices, requestTicker } from './data/github'
 import { pull, push } from './data/sync'
 import { fxRate } from './domain/fx'
@@ -25,6 +25,7 @@ import { TabBar } from './ui/components/TabBar'
 import type { Tab } from './ui/components/TabBar'
 import { DEFAULT_SETTINGS } from './ui/defaults'
 import { Diary } from './ui/Diary'
+import { downloadExport } from './ui/download'
 import { Forecast } from './ui/Forecast'
 import { localDate, shortMoney } from './ui/format'
 import { Home } from './ui/Home'
@@ -103,17 +104,6 @@ function BackBar({ onBack }: { onBack: () => void }) {
       </button>
     </div>
   )
-}
-
-function download(json: string, name: string) {
-  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function App() {
@@ -256,7 +246,7 @@ export function App() {
                   : `${upper} era già tra i titoli scaricati: compare nel catalogo appena ha un prezzo.`
               }}
               onDispatch={dispatchPrices}
-              onExport={async () => download(await exportAll(), `pawfolio-${localDate(now())}.json`)}
+              onExport={downloadExport}
               onImport={(json) => after(importAll(json))}
             />
           )
