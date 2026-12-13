@@ -101,6 +101,19 @@ describe('buildHome', () => {
     // SWDA: 5 x (110 - 105) x 0.82 = 20.5 market, 5 x 110 x (0.80 - 0.82) = -11 currency.
     expect(movers?.month[1].impactBase).toBeCloseTo(9.5, 6)
     expect(movers?.month[1].name).toBe(SWDA.name)
+    // The split is carried to the screen for a holding in another currency [R33], and absent for a CHF one.
+    expect(movers?.month[1].split?.market).toBeCloseTo(20.5, 6)
+    expect(movers?.month[1].split?.currency).toBeCloseTo(-11, 6)
+    expect(movers?.month[0].split).toBeNull()
+  })
+
+  it('leaves a holding out of the day movers when its previous close is unknown, instead of showing no change', () => {
+    const q = { ...quotes, quotes: { ...quotes.quotes, 'VWRL.SW': { ...quotes.quotes['VWRL.SW'], prevClose: null } } }
+    const { movers } = buildHome(data({ quotes: q }))
+    expect(movers?.day.map((m) => m.ticker)).toEqual(['SWDA'])
+    expect(movers?.month.map((m) => m.ticker)).toEqual(['VWRL', 'SWDA'])
+    const noFx = { ...quotes, quotes: { ...quotes.quotes, 'USDCHF=X': { ...quotes.quotes['USDCHF=X'], prevClose: null } } }
+    expect(buildHome(data({ quotes: noFx })).movers?.day.map((m) => m.ticker)).toEqual(['VWRL'])
   })
 
   it('lists the movers of the day from the previous closes', () => {

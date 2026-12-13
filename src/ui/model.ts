@@ -69,6 +69,8 @@ export interface MoverRow {
   impactBase: number
   /** Price change of the holding in the base currency over the period. */
   pct: number | null
+  /** For a holding traded in another currency: the impact split into market and currency effect [R33]; else null. */
+  split: { market: number; currency: number } | null
 }
 
 export interface CatView {
@@ -323,20 +325,23 @@ function pricesNow(q: QuotesFile, byId: Map<string, CatalogEntry>, base: string)
   }
 }
 
-/** Previous close of each price and rate (the price itself when no previous close is known). */
+/**
+ * Previous close of each price and rate; NaN when it is unknown, so the holding is left out of the day's movers
+ * instead of showing no change. The FX pair is the one fxRate uses (direct when its price is usable, else inverse).
+ */
 function pricesPrevClose(q: QuotesFile, byId: Map<string, CatalogEntry>, base: string): PricesAt {
+  const usable = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
   const prev = (sym: string) => {
-    const x = q.quotes[sym]
-    return x ? (x.prevClose ?? x.price) : undefined
+    const p = q.quotes[sym]?.prevClose
+    return usable(p) ? p : NaN
   }
   return {
-    price: (id) => prev(byId.get(id)!.yahoo) ?? NaN,
+    price: (id) => prev(byId.get(id)!.yahoo),
     fx: (c) => {
       if (c === base) return 1
-      const direct = prev(`${c}${base}=X`)
-      if (direct !== undefined) return direct
-      const inverse = prev(`${base}${c}=X`)
-      return inverse ? 1 / inverse : NaN
+      const direct = q.quotes[`${c}${base}=X`]
+      if (direct && usable(direct.price)) return prev(`${c}${base}=X`)
+      return 1 / prev(`${base}${c}=X`)
     },
   }
 }
@@ -383,7 +388,14 @@ function moverRows(
     const l = byId.get(m.listingId)!
     const valueNow = known.get(m.listingId)!.qty * now.price(m.listingId) * (l.currency === base ? 1 : now.fx(l.currency))
     const before = valueNow - m.impactBase
-    return { listingId: m.listingId, ticker: tickerOf(l), name: l.name, impactBase: m.impactBase, pct: before > 0 ? m.impactBase / before : null }
+    return {
+      listingId: m.listingId,
+      ticker: tickerOf(l),
+      name: l.name,
+      impactBase: m.impactBase,
+      pct: before > 0 ? m.impactBase / before : null,
+      split: l.currency === base ? null : { market: m.marketBase, currency: m.currencyBase },
+    }
   })
 }
 

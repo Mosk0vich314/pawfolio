@@ -19,8 +19,8 @@ const view = (over: Partial<HomeView> = {}): HomeView => ({
   pricesNote: 'Prezzi scaricati oggi alle 17:47',
   staleWarning: null,
   movers: {
-    month: [{ listingId: 'a', ticker: 'VWRL', name: 'Vanguard FTSE All-World', impactBase: 96.4, pct: 0.014 }],
-    day: [{ listingId: 'a', ticker: 'VWRL', name: 'Vanguard FTSE All-World', impactBase: -3.2, pct: -0.0005 }],
+    month: [{ listingId: 'a', ticker: 'VWRL', name: 'Vanguard FTSE All-World', impactBase: 96.4, pct: 0.014, split: null }],
+    day: [{ listingId: 'a', ticker: 'VWRL', name: 'Vanguard FTSE All-World', impactBase: -3.2, pct: -0.0005, split: null }],
   },
   ...over,
 })

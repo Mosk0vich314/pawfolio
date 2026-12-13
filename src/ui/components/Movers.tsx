@@ -7,7 +7,8 @@ type Period = 'month' | 'day'
 /**
  * What moved the portfolio [R28]: the month by default, the day one tap away. Bars start at the left of a tick
  * track, scaled to the largest impact; gains marmalade, losses a grey hatch, every amount in the same text colour.
- * Nothing is red or green, nothing flashes.
+ * A holding in another currency gets a small line splitting its impact into market and currency [R33], in the same
+ * neutral grey. Nothing is red or green, nothing flashes.
  */
 export function Movers({ month, day, base }: { month: MoverRow[]; day: MoverRow[]; base: string }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -44,11 +45,15 @@ export function Movers({ month, day, base }: { month: MoverRow[]; day: MoverRow[
                 {signedAmount(r.impactBase)}
                 {r.pct !== null && <small>{signedPct(r.pct)}</small>}
               </div>
+              {r.split && <p className="split">{`mercato ${signedAmount(r.split.market)} · valuta ${signedAmount(r.split.currency)}`}</p>}
             </li>
           ))}
         </ul>
       )}
       <p className="note">Impatto in {base}: peso nel portafoglio per variazione del prezzo.</p>
+      {rows.some((r) => r.split) && (
+        <p className="note">{`Per i titoli in un'altra valuta: quanto viene dal mercato e quanto dal cambio verso ${base}.`}</p>
+      )}
     </>
   )
 }
