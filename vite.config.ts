@@ -34,8 +34,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache the whole app shell so it works fully offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Precache the whole app shell, cat photos and the local Archivo font included, so it works fully offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ico,woff2}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         // Prices and history are read from raw.githubusercontent.com: network first, so they are fresh when online

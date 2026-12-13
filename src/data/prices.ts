@@ -28,6 +28,11 @@ export function loadHistory(yahoo: string): Promise<HistoryFile> {
   return getJson<HistoryFile>(`${DATA_URL}/history/${encodeURIComponent(yahoo)}.json`, `lo storico di ${yahoo}`)
 }
 
+/** Daily FX closes of a pair such as 'USDCHF' (one unit of USD in CHF), same format as a price history. */
+export function loadFxHistory(pair: string): Promise<HistoryFile> {
+  return getJson<HistoryFile>(`${DATA_URL}/fx/${encodeURIComponent(pair)}.json`, `il cambio ${pair}`)
+}
+
 const zurichDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Zurich',
   year: 'numeric',

@@ -1,0 +1,206 @@
+import { DEFAULT_SETTINGS } from './defaults'
+import { buildForecastInput, buildHome, effectiveSettings, neededData, runProjection } from './model'
+import type { AppData } from './model'
+import {
+  NOW,
+  SWDA,
+  catalog,
+  history,
+  monthlyCloses,
+  moves,
+  quotes,
+  settings,
+  shortFx,
+  shortHistories,
+  trades,
+} from './test-fixtures'
+
+const data = (over: Partial<AppData> = {}): AppData => ({
+  now: NOW,
+  settings: settings(),
+  trades,
+  moves,
+  listings: catalog,
+  quotes,
+  quotesProblem: null,
+  histories: shortHistories,
+  fx: shortFx,
+  ...over,
+})
+
+describe('effectiveSettings', () => {
+  it('falls back to the defaults when nothing is stored', () => {
+    const s = effectiveSettings(null)
+    expect(s).toMatchObject({ base: 'CHF', real: true, inflation: 0.01, plan: null })
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      base: 'CHF',
+      profileId: 'ch',
+      real: true,
+      inflation: 0.01,
+      horizonYears: 20,
+      horizonChoices: [10, 20, 30],
+      nPaths: 5000,
+      seed: 42,
+    })
+  })
+
+  it('uses the stored values when present', () => {
+    expect(effectiveSettings(settings({ real: false, inflation: 0.02 }))).toMatchObject({ real: false, inflation: 0.02 })
+  })
+})
+
+describe('neededData', () => {
+  it('asks for the history of every traded or planned listing and the FX pairs to the base currency', () => {
+    const n = neededData({ settings: settings(), trades, listings: catalog })
+    expect(n.histories.sort()).toEqual(['SWDA.SW', 'VWRL.SW'])
+    expect(n.fxPairs).toEqual(['USDCHF'])
+  })
+})
+
+describe('buildHome', () => {
+  it('values the portfolio with the change over the month and since 1 January, net of contributions', () => {
+    const h = buildHome(data())
+    expect(h.empty).toBe(false)
+    expect(h.monthLabel).toBe('dicembre 2026')
+    // 10 x 150 + 5 x 110 x 0.8 + cash 678.92
+    expect(h.value?.total).toBeCloseTo(2618.92, 6)
+    // VWRL +100 over the month, SWDA bought this month: +0.60 after its costs.
+    expect(h.value?.month?.amount).toBeCloseTo(100.6, 6)
+    expect(h.value?.month?.pct).toBeCloseTo(100.6 / 2518.32, 6)
+    expect(h.value?.ytd?.amount).toBeCloseTo(118.92, 6)
+    expect(h.value?.ytd?.pct).toBeCloseTo(118.92 / 2500, 6)
+    expect(h.pricesNote).toBe('Prezzi scaricati oggi alle 17:47')
+    expect(h.staleWarning).toBeNull()
+  })
+
+  it('lists the movers of the month by impact, split into market and currency', () => {
+    const { movers } = buildHome(data())
+    expect(movers?.month.map((m) => m.ticker)).toEqual(['VWRL', 'SWDA'])
+    expect(movers?.month[0].impactBase).toBeCloseTo(100, 6)
+    expect(movers?.month[0].pct).toBeCloseTo(100 / 1400, 6)
+    // SWDA: 5 x (110 - 105) x 0.82 = 20.5 market, 5 x 110 x (0.80 - 0.82) = -11 currency.
+    expect(movers?.month[1].impactBase).toBeCloseTo(9.5, 6)
+    expect(movers?.month[1].name).toBe(SWDA.name)
+  })
+
+  it('lists the movers of the day from the previous closes', () => {
+    const { movers } = buildHome(data())
+    expect(movers?.day[0]).toMatchObject({ ticker: 'VWRL' })
+    expect(movers?.day[0].impactBase).toBeCloseTo(20, 6)
+    // 5 x (110 - 111) x 0.79 + 5 x 110 x (0.80 - 0.79)
+    expect(movers?.day[1].impactBase).toBeCloseTo(1.55, 6)
+  })
+
+  it('shows a proud cat with the streak once the month is done', () => {
+    const { cat } = buildHome(data())
+    expect(cat.mood).toBe('proud')
+    expect(cat.image).toMatch(/cats\/mood-proud\.jpg$/)
+    expect(cat.line).toBe('Il versamento di dicembre è fatto.')
+    expect(cat.detail).toBe('2 mesi di piano. Prossimo traguardo: 3 mesi.')
+  })
+
+  it('shows a waiting cat while the month is pending', () => {
+    const { cat } = buildHome(data({ moves: moves.slice(0, 1), trades: trades.slice(0, 1) }))
+    expect(cat.mood).toBe('waiting')
+    expect(cat.line).toBe('Il versamento di dicembre ti aspetta.')
+  })
+
+  it('shows a dozing cat and the no-portfolio image when there is nothing yet', () => {
+    const h = buildHome(data({ trades: [], moves: [], settings: null }))
+    expect(h.empty).toBe(true)
+    expect(h.cat.mood).toBe('dozing')
+    expect(h.cat.image).toMatch(/cats\/empty-no-portfolio\.jpg$/)
+    expect(h.cat.detail).toMatch(/primo versamento/)
+    expect(h.movers).toBeNull()
+  })
+
+  it('warns when the prices are stale', () => {
+    const h = buildHome(data({ now: '2026-12-15T10:00:00+01:00' }))
+    expect(h.staleWarning).toBe('Prezzi non aggiornati: gli ultimi sono dell\'11.12.2026.')
+  })
+
+  it('without any prices shows the problem and no value, without crashing', () => {
+    const h = buildHome(data({ quotes: null, quotesProblem: 'offline' }))
+    expect(h.priceProblem).toBe('offline')
+    expect(h.value).toBeNull()
+    expect(h.movers).toBeNull()
+    expect(h.cat.mood).toBe('proud')
+  })
+
+  it('with the last known prices still shows the value', () => {
+    const h = buildHome(data({ quotesProblem: 'no-prices' }))
+    expect(h.priceProblem).toBe('no-prices')
+    expect(h.value?.total).toBeCloseTo(2618.92, 6)
+  })
+
+  it('does not crash when a held listing has no quote: valued at cost, left out of the movers', () => {
+    const partial = { ...quotes, quotes: { ...quotes.quotes } }
+    delete partial.quotes['VWRL.SW']
+    const h = buildHome(data({ quotes: partial }))
+    // VWRL at its cost (10 x 138 + 1.68), SWDA at today's price.
+    expect(h.value?.total).toBeCloseTo(1381.68 + 440 + 678.92, 6)
+    expect(h.value?.month).toBeNull()
+    expect(h.movers?.month.map((m) => m.ticker)).toEqual(['SWDA'])
+  })
+
+  it('leaves the period change empty when a start price is unknown', () => {
+    const h = buildHome(data({ histories: {} }))
+    expect(h.value?.total).toBeCloseTo(2618.92, 6)
+    expect(h.value?.month).toBeNull()
+    expect(h.movers?.month).toEqual([])
+    expect(h.movers?.day).toHaveLength(2)
+  })
+})
+
+describe('buildForecastInput', () => {
+  const longFx = { USDCHF: monthlyCloses('1999-01', '2026-11', 1.5, -0.001) }
+  const longHistories = (vwrlFrom: string, swdaFrom: string) => ({
+    'VWRL.SW': history('VWRL.SW', 'CHF', monthlyCloses(vwrlFrom, '2026-11')),
+    'SWDA.SW': history('SWDA.SW', 'USD', monthlyCloses(swdaFrom, '2026-11', 80, 0.006)),
+  })
+
+  it('is empty with no portfolio and no plan', () => {
+    expect(buildForecastInput(data({ trades: [], moves: [], settings: null }))).toEqual({ kind: 'empty' })
+  })
+
+  it('names holdings without any history', () => {
+    const h = longHistories('2000-01', '2000-01')
+    delete (h as Record<string, unknown>)['SWDA.SW']
+    expect(buildForecastInput(data({ histories: h, fx: longFx }))).toEqual({ kind: 'no-history', missing: ['SWDA'] })
+  })
+
+  it('is too short under 10 years of common history, naming the limiting holdings', () => {
+    const input = buildForecastInput(data({ histories: longHistories('2000-01', '2019-01'), fx: longFx }))
+    expect(input).toMatchObject({ kind: 'too_short', limiting: ['SWDA'] })
+  })
+
+  it('treats disjoint histories as too short', () => {
+    const h = {
+      'VWRL.SW': history('VWRL.SW', 'CHF', monthlyCloses('2000-01', '2005-12')),
+      'SWDA.SW': history('SWDA.SW', 'USD', monthlyCloses('2010-01', '2026-11')),
+    }
+    expect(buildForecastInput(data({ histories: h, fx: longFx }))).toMatchObject({ kind: 'too_short' })
+  })
+
+  it('projects the current mix with the plan, warning between 10 and 20 years', () => {
+    const input = buildForecastInput(data({ histories: longHistories('2000-01', '2012-05'), fx: longFx }))
+    if (input.kind !== 'ok') throw new Error(`expected ok, got ${input.kind}`)
+    expect(input.initial).toBeCloseTo(2618.92, 6)
+    expect(input.monthly).toBe(500)
+    expect(input.window.limiting).toEqual(['SWDA'])
+    expect(input.historyEnd).toBe('2026-11-28')
+    expect(input.worst12).toBeLessThan(0.1)
+    const state = runProjection(input, { years: 20, real: true, inflation: 0.01, nPaths: 200, seed: 42 })
+    expect(state.kind).toBe('ready')
+    if (state.kind !== 'ready') return
+    expect(state.result.p50).toHaveLength(241)
+    expect(state.result.meta).toMatchObject({ warning: 'short', limiting: ['SWDA'], seed: 42, nPaths: 200 })
+  })
+
+  it('projects the plan alone when nothing is held yet', () => {
+    const input = buildForecastInput(
+      data({ trades: [], moves: [], histories: longHistories('2000-01', '2000-01'), fx: longFx }),
+    )
+    expect(input).toMatchObject({ kind: 'ok', initial: 0, monthly: 500 })
+  })
+})

@@ -1,0 +1,515 @@
+/* Direction B, Tigrato (docs/design/visual-direction.md): cool white, anthracite and marmalade, tabby stripes as the
+   one motif. Archivo only, as a variable font: condensed and heavy for numbers, wide for headings, normal for text.
+   Archivo: SIL Open Font License 1.1, see ../assets/fonts/OFL.txt. Latin subset woff2 from Google Fonts, shipped
+   locally so nothing is fetched at runtime. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --paper: #f7f8f6;
+  --ink: #23262b;
+  --marmalade: #eba13a;
+  --tabby: #c27a1e;
+  --stone: #dedad2;
+  --graphite: #5a5f67;
+  --hatch: #b5b0a6;
+  --tab-text: #c9ccd1;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-stretch: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  padding-top: env(safe-area-inset-top);
+}
+
+.loading {
+  padding: 24px 20px;
+  color: var(--graphite);
+}
+
+.muted,
+.lab {
+  color: var(--graphite);
+}
+
+/* Home header */
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 20px 12px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 20px;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+/* Cat card: edge-to-edge photo, marmalade tag striped along its top edge */
+.cat-photo {
+  display: block;
+  width: 100%;
+  height: 330px;
+  object-fit: cover;
+}
+
+.tag {
+  position: relative;
+  margin: -34px 40px 0 0;
+  background: var(--marmalade);
+  padding: 16px 20px;
+}
+
+.tag::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+  background: repeating-linear-gradient(115deg, var(--marmalade) 0 10px, var(--tabby) 10px 14px);
+}
+
+.tag-line {
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  font-stretch: 112%;
+}
+
+.tag-detail {
+  margin-top: 4px;
+  font-size: 14.5px;
+}
+
+/* Empty states */
+.problem {
+  padding: 18px 20px 0;
+}
+
+.problem img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.problem p {
+  margin-top: 8px;
+}
+
+/* Value */
+.rule {
+  border: 0;
+  border-top: 3px solid var(--ink);
+  margin: 0 20px;
+}
+
+.value {
+  padding: 18px 20px 16px;
+}
+
+.lab {
+  font-size: 13px;
+}
+
+.big {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 76px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  margin: 4px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.big small {
+  font-size: 22px;
+  font-stretch: 100%;
+  font-weight: 600;
+  margin-right: 6px;
+  letter-spacing: 0;
+  vertical-align: 0.9em;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.two > div {
+  padding: 2px 0;
+}
+
+.two > div + div {
+  border-left: 2px solid var(--stone);
+  padding-left: 16px;
+}
+
+.two .lab {
+  display: block;
+}
+
+.two b {
+  display: block;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.upd {
+  font-size: 13px;
+  margin-top: 12px;
+  color: var(--graphite);
+}
+
+.warn {
+  margin-top: 10px;
+  font-size: 14px;
+  border-left: 3px solid var(--ink);
+  padding-left: 10px;
+}
+
+/* Sections */
+.sec {
+  padding: 16px 20px 18px;
+}
+
+h2 {
+  font-weight: 700;
+  font-size: 17px;
+  font-stretch: 118%;
+  line-height: 1.2;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--graphite);
+  margin-top: 8px;
+}
+
+/* Movers */
+.toggle {
+  display: flex;
+  gap: 18px;
+  margin: 10px 0 6px;
+  font-size: 14px;
+}
+
+.toggle button {
+  padding: 0 0 3px;
+  color: var(--graphite);
+}
+
+.toggle .on {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--marmalade);
+}
+
+.movers {
+  list-style: none;
+}
+
+.movers li {
+  display: grid;
+  grid-template-columns: 118px 1fr 74px;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--stone);
+}
+
+.movers .t b {
+  display: block;
+  font-stretch: 75%;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.movers .t span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--graphite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar {
+  height: 14px;
+  background: repeating-linear-gradient(90deg, transparent 0 5px, var(--stone) 5px 6px);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--marmalade);
+}
+
+.bar i.neg {
+  background: repeating-linear-gradient(115deg, var(--hatch) 0 3px, transparent 3px 6px);
+  outline: 1.5px solid var(--hatch);
+  outline-offset: -1.5px;
+}
+
+.a {
+  text-align: right;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.a small {
+  display: block;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+/* Small fan on the home screen */
+.range {
+  font-size: 14.5px;
+  margin: 6px 0 10px;
+}
+
+.fan {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-size: 14.5px;
+}
+
+.foot {
+  padding: 14px 20px;
+  font-size: 12.5px;
+  color: var(--graphite);
+}
+
+/* Tab bar */
+.tabs {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  background: var(--ink);
+  color: var(--tab-text);
+  padding: 10px 6px calc(12px + env(safe-area-inset-bottom));
+}
+
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  padding: 6px 8px 0;
+  border-top: 3px solid transparent;
+}
+
+.tabs .on {
+  color: #ffffff;
+  font-weight: 700;
+  border-top-color: var(--marmalade);
+}
+
+.tabs button:focus-visible {
+  outline-color: var(--marmalade);
+}
+
+/* Forecast */
+.title {
+  padding: 18px 20px 12px;
+}
+
+.title h1 {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 60px;
+  line-height: 1;
+}
+
+.ctrls {
+  padding: 4px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctrls .note {
+  margin: 0;
+}
+
+.ctrl .k {
+  display: inline-block;
+  width: 78px;
+  font-size: 13px;
+  color: var(--graphite);
+}
+
+.box {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.box button {
+  padding: 6px 12px;
+}
+
+.box button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.box .on {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.legend {
+  list-style: none;
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid var(--stone);
+}
+
+.legend b {
+  font-stretch: 75%;
+  font-size: 16px;
+}
+
+.sw {
+  display: block;
+  height: 0;
+  border-top: 1.5px solid var(--tabby);
+}
+
+.sw-p50 {
+  border-top: 1.5px solid var(--ink);
+}
+
+.sw-contributed {
+  border-top: 1.5px dashed var(--graphite);
+}
+
+.method {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--graphite);
+  border-left: 3px solid var(--marmalade);
+  padding-left: 10px;
+}
+
+.method b {
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 3px solid var(--ink);
+  margin: 0 20px;
+}
+
+.grid > div {
+  padding: 12px 12px 14px 0;
+  border-bottom: 1px solid var(--stone);
+}
+
+.grid > div:nth-child(2n) {
+  padding-left: 14px;
+  border-left: 1px solid var(--stone);
+}
+
+.grid .k {
+  font-size: 13px;
+  color: var(--graphite);
+  line-height: 1.3;
+}
+
+.grid .v {
+  font-stretch: 68%;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.05;
+  margin-top: 4px;
+}
+
+.grid .s {
+  font-size: 12px;
+  color: var(--graphite);
+  margin-top: 2px;
+  line-height: 1.35;
+}

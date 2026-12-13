@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DATA_URL, isStale, loadHistory, loadQuotes } from './prices'
+import { DATA_URL, isStale, loadFxHistory, loadHistory, loadQuotes } from './prices'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -20,6 +20,14 @@ describe('loadQuotes / loadHistory', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(await loadHistory('VWRL.SW')).toEqual(hist)
     expect(fetchMock).toHaveBeenCalledWith(`${DATA_URL}/history/VWRL.SW.json`)
+  })
+
+  it('fetches FX history by pair', async () => {
+    const fx = { yahoo: 'USDCHF=X', currency: 'CHF', adjusted: true, closes: [['2026-12-11', 0.8]] }
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(fx))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await loadFxHistory('USDCHF')).toEqual(fx)
+    expect(fetchMock).toHaveBeenCalledWith(`${DATA_URL}/fx/USDCHF.json`)
   })
 
   it('throws an Italian error with the HTTP status', async () => {
