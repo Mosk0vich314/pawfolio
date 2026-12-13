@@ -1,5 +1,14 @@
 import { DEFAULT_SETTINGS } from './defaults'
-import { buildForecastInput, buildHome, effectiveSettings, neededData, runProjection } from './model'
+import {
+  buildForecastInput,
+  buildHome,
+  customEntry,
+  effectiveSettings,
+  neededData,
+  planConfigured,
+  runProjection,
+  withCustomListings,
+} from './model'
 import type { AppData } from './model'
 import {
   NOW,
@@ -46,6 +55,17 @@ describe('effectiveSettings', () => {
 
   it('uses the stored values when present', () => {
     expect(effectiveSettings(settings({ real: false, inflation: 0.02 }))).toMatchObject({ real: false, inflation: 0.02 })
+  })
+
+  it('carries the broker preset and the horizon, with defaults', () => {
+    expect(effectiveSettings(null)).toMatchObject({ presetId: 'neobroker', horizon: 20 })
+    expect(effectiveSettings(settings({ presetId: 'bank', horizonYears: 30 }))).toMatchObject({ presetId: 'bank', horizon: 30 })
+  })
+
+  it('tells whether a plan is set up: an amount and at least one fund', () => {
+    expect(planConfigured(null)).toBe(false)
+    expect(planConfigured({ monthly: 0, targets: {}, yearlyIncreasePct: 0, startMonth: '2026-12' })).toBe(false)
+    expect(planConfigured(settings().plan)).toBe(true)
   })
 })
 
@@ -197,10 +217,63 @@ describe('buildForecastInput', () => {
     expect(state.result.meta).toMatchObject({ warning: 'short', limiting: ['SWDA'], seed: 42, nPaths: 200 })
   })
 
+  it("uses this month's planned amount, raised by the yearly increase [R14]", () => {
+    const plan = { ...settings().plan, startMonth: '2025-06', yearlyIncreasePct: 10 }
+    const input = buildForecastInput(data({ settings: settings({ plan }), histories: longHistories('2000-01', '2000-01'), fx: longFx }))
+    expect(input).toMatchObject({ kind: 'ok', monthly: 550 })
+  })
+
+  it('includes a user-added ticker in the value and the mix', () => {
+    const nesn = customEntry('NESN.SW', 'CHF')
+    const t = { ...trades[0], id: 't3', listingId: nesn.id, qty: 4, price: 80 }
+    const q = { ...quotes, quotes: { ...quotes.quotes, 'NESN.SW': { price: 90, prevClose: 89, currency: 'CHF', asOf: '2026-12-11', stale: false } } }
+    const h = { ...longHistories('2000-01', '2000-01'), 'NESN.SW': history('NESN.SW', 'CHF', monthlyCloses('2000-01', '2026-11', 50)) }
+    const d = data({ trades: [...trades, t], quotes: q, listings: [...catalog, nesn], histories: h, fx: longFx })
+    const input = buildForecastInput(d)
+    if (input.kind !== 'ok') throw new Error(`expected ok, got ${input.kind}`)
+    expect(input.initial).toBeCloseTo(2618.92 - 4 * 80 - 1.68 + 4 * 90, 6)
+    expect(buildHome(d).value?.total).toBeCloseTo(input.initial, 6)
+  })
+
   it('projects the plan alone when nothing is held yet', () => {
     const input = buildForecastInput(
       data({ trades: [], moves: [], histories: longHistories('2000-01', '2000-01'), fx: longFx }),
     )
     expect(input).toMatchObject({ kind: 'ok', initial: 0, monthly: 500 })
+  })
+})
+
+describe('custom listings [R-27]', () => {
+  it('builds a single-stock entry in the quoted currency', () => {
+    expect(customEntry('AAPL', 'USD')).toMatchObject({
+      id: 'yahoo:AAPL',
+      yahoo: 'AAPL',
+      historyYahoo: 'AAPL',
+      currency: 'USD',
+      historyCurrency: 'USD',
+      breadth: 'single',
+      role: 'other',
+      name: 'AAPL',
+    })
+  })
+
+  it('adds the quoted tickers and keeps the others pending', () => {
+    const q = { ...quotes, quotes: { ...quotes.quotes, AAPL: { price: 200, prevClose: 199, currency: 'USD', asOf: '2026-12-11', stale: false } } }
+    const custom = [
+      { yahoo: 'AAPL', addedAt: NOW },
+      { yahoo: 'NESN.SW', addedAt: NOW },
+      { yahoo: 'VWRL.SW', addedAt: NOW },
+    ]
+    const r = withCustomListings(catalog, custom, q, [])
+    expect(r.listings).toHaveLength(catalog.length + 1)
+    expect(r.listings.at(-1)).toMatchObject({ id: 'yahoo:AAPL', currency: 'USD' })
+    expect(r.pending).toEqual(['NESN.SW'])
+  })
+
+  it('keeps a traded ticker without a quote, in the currency of its trades', () => {
+    const t = { ...trades[0], listingId: 'yahoo:NESN.SW', currency: 'CHF' }
+    const r = withCustomListings(catalog, [{ yahoo: 'NESN.SW', addedAt: NOW }], null, [t])
+    expect(r.listings.at(-1)).toMatchObject({ id: 'yahoo:NESN.SW', currency: 'CHF' })
+    expect(r.pending).toEqual([])
   })
 })

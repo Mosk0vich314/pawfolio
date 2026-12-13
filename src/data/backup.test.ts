@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { exportAll, importAll } from './backup'
-import { getMeta, getSettings, listCash, listTrades, putCash, putTrade, saveSettings } from './db'
+import { getMeta, getSettings, listCash, listTrades, putCash, putTrade, saveSettings, setMeta } from './db'
 import { cashMove, resetDb, settings, trade } from './test-helpers'
 
 beforeEach(async () => {
@@ -80,6 +80,39 @@ describe('exportAll / importAll', () => {
     expect((await listTrades()).map((t) => t.id)).toEqual(['new'])
   })
 
+  it('carries the user data kept in meta: added tickers, plan history and rebalances', async () => {
+    const custom = [{ yahoo: 'NESN.SW', addedAt: '2026-12-01T10:00:00.000Z' }]
+    const history = [{ month: '2026-11', monthly: 500 }]
+    await setMeta('customListings', custom)
+    await setMeta('planHistory', history)
+    await setMeta('rebalances', ['2026-06-01'])
+    await setMeta('lastQuotes', { generatedAt: 'x', quotes: {} })
+    const json = await exportAll()
+    expect(JSON.parse(json).meta).toEqual({ customListings: custom, planHistory: history, rebalances: ['2026-06-01'] })
+
+    await resetDb()
+    await importAll(json)
+    expect(await getMeta('customListings')).toEqual(custom)
+    expect(await getMeta('planHistory')).toEqual(history)
+    expect(await getMeta('rebalances')).toEqual(['2026-06-01'])
+    expect(await getMeta('lastQuotes')).toBeUndefined()
+  })
+
+  it('exports empty user meta when there is none and keeps the local one for files without meta', async () => {
+    expect(JSON.parse(await exportAll()).meta).toEqual({ customListings: [], planHistory: [], rebalances: [] })
+    await setMeta('customListings', [{ yahoo: 'NESN.SW', addedAt: 'x' }])
+    await importAll(JSON.stringify({ schemaVersion: 1, exportedAt: 'x', trades: [], cash: [], settings: null }))
+    expect(await getMeta('customListings')).toEqual([{ yahoo: 'NESN.SW', addedAt: 'x' }])
+  })
+
+  it('keeps the projection horizon in the settings', async () => {
+    await saveSettings(settings({ horizonYears: 30 }))
+    const json = await exportAll()
+    await resetDb()
+    await importAll(json)
+    expect((await getSettings())?.horizonYears).toBe(30)
+  })
+
   it('does not overwrite the automatic copy with an empty database', async () => {
     await putTrade(trade('old'))
     await importAll(JSON.stringify({ schemaVersion: 1, exportedAt: 'x', trades: [], cash: [], settings: null }))
@@ -105,6 +138,11 @@ describe('import rejects invalid file and keeps data', () => {
     ['duplicate trade ids', JSON.stringify({ ...valid(), trades: [trade('x'), trade('x')] })],
     ['cash with bad kind', JSON.stringify({ ...valid(), cash: [{ ...cashMove('c'), kind: 'gift' }] })],
     ['settings without plan', JSON.stringify({ ...valid(), settings: { ...settings(), plan: undefined } })],
+    ['settings with a text horizon', JSON.stringify({ ...valid(), settings: { ...settings(), horizonYears: '20' } })],
+    ['meta not an object', JSON.stringify({ ...valid(), meta: [] })],
+    ['added ticker without symbol', JSON.stringify({ ...valid(), meta: { customListings: [{ addedAt: 'x' }] } })],
+    ['plan history with a text amount', JSON.stringify({ ...valid(), meta: { planHistory: [{ month: '2026-11', monthly: '500' }] } })],
+    ['rebalances not dates', JSON.stringify({ ...valid(), meta: { rebalances: [3] } })],
   ]
 
   it.each(bad)('%s', async (_name, json) => {

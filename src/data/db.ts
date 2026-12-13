@@ -21,7 +21,30 @@ export interface Settings {
   gistId?: string
   /** ISO date of the last rebalancing suggestion shown. */
   lastRebalanceSuggestion?: string
+  /** Projection horizon chosen on the forecast screen, in years; DEFAULT_SETTINGS.horizonYears when absent. */
+  horizonYears?: number
 }
+
+/** A Yahoo symbol the user added outside the catalog; the app treats it as a single stock (ruling R-27). */
+export interface CustomListing {
+  yahoo: string
+  /** ISO instant. */
+  addedAt: string
+}
+
+/** A change of the plan's monthly amount, for the plan_increase milestone; `month` is YYYY-MM. */
+export interface PlanChange {
+  month: string
+  monthly: number
+}
+
+/**
+ * Meta keys that hold user data and travel with export, import and sync: customListings (CustomListing[]),
+ * planHistory (PlanChange[]), rebalances (ISO dates on which a rebalancing suggestion was acted on).
+ */
+export const USER_META_KEYS = ['customListings', 'planHistory', 'rebalances'] as const
+export type UserMetaKey = (typeof USER_META_KEYS)[number]
+export type UserMeta = { customListings: CustomListing[]; planHistory: PlanChange[]; rebalances: string[] }
 
 /** Last automatic copy of the data replaced by an import: `json` is a full export. */
 export interface AutoBackup {
@@ -34,7 +57,10 @@ interface PawfolioDB extends DBSchema {
   cash: { key: string; value: CashMove }
   /** A single record under SETTINGS_KEY. */
   settings: { key: string; value: Settings }
-  /** Key/value: schemaVersion, lastAutoBackup, lastSync. */
+  /**
+   * Key/value: schemaVersion, lastAutoBackup, lastSync, lastQuotes, reminderMonth (YYYY-MM of the last contribution
+   * reminder shown) and the user data in USER_META_KEYS.
+   */
   meta: { key: string; value: unknown }
 }
 

@@ -108,6 +108,35 @@ export function downloadedLine(generatedAt: string, now: string): string | null 
   return `Prezzi scaricati ${elides(at.date) ? "l'" : 'il '}${shortDate(at.date)} alle ${at.time}`
 }
 
+/** YYYY-MM-DD of an instant in Zurich (a plain date is returned as it is); the date the app records trades on. */
+export function localDate(now: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(now)) return now
+  return zurichParts(now)?.date ?? now.slice(0, 10)
+}
+
+/** "2.5" from 2.5 and "3" from 3: a quantity without trailing zeros, up to 4 decimals. */
+export function quantity(q: number): string {
+  return String(Math.round(q * 1e4) / 1e4)
+}
+
+/** "1 quota", "3.3507 quote". */
+export function shares(q: number): string {
+  const n = quantity(q)
+  return `${n} ${n === '1' ? 'quota' : 'quote'}`
+}
+
+/** Reads a number typed by the user, with a dot or a comma as decimal separator; NaN when it is not one. */
+export function parseNumber(s: string): number {
+  const t = s.trim().replace(',', '.')
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN
+}
+
+/** "10.12.2026 alle 09:00", in Zurich time; the input itself when unreadable. */
+export function dateTime(instant: string): string {
+  const p = zurichParts(instant)
+  return p ? `${shortDate(p.date)} alle ${p.time}` : instant
+}
+
 /** "in franchi di oggi" / "in franchi nominali" (other currencies by their code). */
 export function valuesLabel(base: string, real: boolean): string {
   const unit = base === 'CHF' ? 'franchi' : base

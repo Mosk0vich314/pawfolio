@@ -2,7 +2,9 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { App } from './App'
-import { resetDb } from './data/test-helpers'
+import { getMeta, saveSettings } from './data/db'
+import { resetDb, settings } from './data/test-helpers'
+import { monthKey } from './domain/plan'
 
 const FOOTER = 'Simulazione a scopo didattico, non è consulenza finanziaria.'
 
@@ -12,6 +14,8 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
 })
 afterEach(() => vi.unstubAllGlobals())
+
+const TABS = ['Casa', 'Proiezione', 'Piano', 'Catalogo', 'Altro']
 
 describe('App', () => {
   it('shows the educational disclaimer in the footer', async () => {
@@ -29,5 +33,53 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Proiezione' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Proiezione' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByText(FOOTER)).toBeInTheDocument()
+  })
+
+  it('has five tabs and reaches every screen, with a back control on sub-screens and the footer everywhere', async () => {
+    render(<App />)
+    await screen.findByText('Fai il primo versamento per iniziare il piano.')
+    expect(screen.getAllByRole('button').filter((b) => b.closest('nav')).map((b) => b.textContent)).toEqual(TABS)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Piano' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Piano' })).toBeInTheDocument()
+    expect(screen.getByText(FOOTER)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Catalogo' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Catalogo' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^VWRL/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Compra' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Compra VWRL' })).toBeInTheDocument()
+    expect(screen.getByText(FOOTER)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Indietro' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Catalogo' })).toBeInTheDocument()
+
+    for (const [item, title] of [
+      ['Diario', 'Diario'],
+      ['Collezione', 'Collezione'],
+      ['Impostazioni', 'Impostazioni'],
+      ['Impara', 'Impara'],
+    ]) {
+      fireEvent.click(screen.getByRole('button', { name: 'Altro' }))
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${item}`) }))
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+      expect(screen.getByText(FOOTER)).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Indietro' }))
+      expect(screen.getByRole('heading', { level: 1, name: 'Altro' })).toBeInTheDocument()
+    }
+  })
+})
+
+describe('App reminder [R29]', () => {
+  it('reminds of a pending contribution once a month, then not again', async () => {
+    await saveSettings(settings())
+    const first = render(<App />)
+    const banner = await screen.findByText(/^Promemoria: il versamento di \w+ \(CHF 500\) ti aspetta\.$/)
+    expect(banner).toBeInTheDocument()
+    await vi.waitFor(async () => expect(await getMeta('reminderMonth')).toBe(monthKey(new Date().toISOString())))
+    first.unmount()
+
+    render(<App />)
+    await screen.findByText('Fai il primo versamento per iniziare il piano.')
+    expect(screen.queryByText(/^Promemoria/)).toBeNull()
   })
 })

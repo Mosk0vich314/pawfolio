@@ -14,6 +14,10 @@ export const byYahoo = (yahoo: string): CatalogEntry => {
 }
 export const VWRL = byYahoo('VWRL.SW')
 export const SWDA = byYahoo('SWDA.SW')
+export const IMID = byYahoo('IMID.SW')
+export const CHSPI = byYahoo('CHSPI.SW')
+export const AGGS = byYahoo('AGGS.SW')
+export const VALL = byYahoo('VALL.SW')
 
 /** Friday 11 December 2026, 18:00 in Zurich. */
 export const NOW = '2026-12-11T17:00:00Z'

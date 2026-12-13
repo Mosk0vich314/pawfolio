@@ -6,14 +6,14 @@ import { isPossiblePanicSale } from '../domain/diary'
 import { convertSeries, fxRate } from '../domain/fx'
 import { commonWindow, toMonthly } from '../domain/history'
 import { valueAt } from '../domain/money'
-import { monthKey, monthStatus, streak } from '../domain/plan'
+import { monthKey, monthStatus, plannedAmount, streak } from '../domain/plan'
 import type { PlanSettings } from '../domain/plan'
 import { cash, movers, positions, valuation } from '../domain/portfolio'
 import type { CashMove, PricesAt, Trade, Valuation } from '../domain/portfolio'
 import { mixMonthlyReturns, simulate } from '../domain/projection'
 import type { ProjectionResult } from '../domain/projection'
 import type { CatalogEntry, HistoryFile, QuotesFile, Series } from '../domain/types'
-import type { Settings } from '../data/db'
+import type { CustomListing, PlanChange, Settings } from '../data/db'
 import { isStale } from '../data/prices'
 import { DEFAULT_SETTINGS } from './defaults'
 import { downloadedLine, monthName, monthYear, ofDate } from './format'
@@ -34,6 +34,15 @@ export interface AppData {
   histories: Record<string, HistoryFile>
   /** Daily FX closes by pair, e.g. 'USDCHF' = one USD in CHF. */
   fx: Record<string, Series>
+  /** Symbols added by the user that have no quote yet, so no listing (ruling R-27). */
+  pendingTickers?: string[]
+  /** Changes of the plan amount and acted-on rebalances, for the milestones. */
+  planHistory?: PlanChange[]
+  rebalances?: string[]
+  /** YYYY-MM of the last contribution reminder shown. */
+  reminderMonth?: string | null
+  /** ISO instant of the last gist sync. */
+  lastSync?: string | null
 }
 
 export interface EffectiveSettings {
@@ -41,6 +50,9 @@ export interface EffectiveSettings {
   real: boolean
   inflation: number
   plan: PlanSettings | null
+  presetId: string
+  /** Projection horizon in years. */
+  horizon: number
 }
 
 export interface Change {
@@ -131,7 +143,71 @@ export function effectiveSettings(s: Settings | null): EffectiveSettings {
     real: s?.real ?? DEFAULT_SETTINGS.real,
     inflation: s?.inflation ?? DEFAULT_SETTINGS.inflation,
     plan: s?.plan ?? null,
+    presetId: s?.presetId ?? DEFAULT_SETTINGS.presetId,
+    horizon: s?.horizonYears ?? DEFAULT_SETTINGS.horizonYears,
   }
+}
+
+/** A plan is set up once it has a monthly amount and at least one fund. */
+export function planConfigured(plan: PlanSettings | null): plan is PlanSettings {
+  return !!plan && plan.monthly > 0 && Object.keys(plan.targets).length > 0
+}
+
+/** Prefix of the listing id of a ticker added by the user ('yahoo:NESN.SW'). */
+export const CUSTOM_PREFIX = 'yahoo:'
+
+/**
+ * A ticker the user added outside the catalog (ruling R-27): a single stock, for the cat's concentration rule
+ * [R31], traded and valued in `currency`, with its own Yahoo history. It has no verified facts, so no ISIN, TER or
+ * sources; the empty domicile makes trades pay the foreign stamp duty rate (the higher one).
+ */
+export function customEntry(yahoo: string, currency: string): CatalogEntry {
+  return {
+    id: `${CUSTOM_PREFIX}${yahoo}`,
+    isin: '',
+    exchange: '',
+    currency,
+    yahoo,
+    historyYahoo: yahoo,
+    historyCurrency: currency,
+    name: yahoo,
+    issuer: '',
+    role: 'other',
+    breadth: 'single',
+    index: '',
+    domicile: '',
+    ter: 0,
+    distribution: 'acc',
+    inception: '',
+    isNew: false,
+    holdings: 'Titolo aggiunto da te: una singola azione o un altro titolo fuori dal catalogo verificato.',
+    sources: [],
+  }
+}
+
+export const isCustom = (l: { id: string }) => l.id.startsWith(CUSTOM_PREFIX)
+
+/**
+ * The catalog plus the user's tickers that have a currency: from the quotes, or else from their own trades.
+ * Tickers already in the catalog are skipped; the others stay pending until their first quote arrives.
+ */
+export function withCustomListings(
+  catalog: CatalogEntry[],
+  custom: CustomListing[],
+  quotes: QuotesFile | null,
+  trades: Trade[],
+): { listings: CatalogEntry[]; pending: string[] } {
+  const known = new Set(catalog.map((l) => l.yahoo))
+  const listings = [...catalog]
+  const pending: string[] = []
+  for (const { yahoo } of custom) {
+    if (known.has(yahoo)) continue
+    known.add(yahoo)
+    const currency = quotes?.quotes[yahoo]?.currency ?? trades.find((t) => t.listingId === `${CUSTOM_PREFIX}${yahoo}`)?.currency
+    if (currency) listings.push(customEntry(yahoo, currency))
+    else pending.push(yahoo)
+  }
+  return { listings, pending }
 }
 
 /** Short name of a listing: the Yahoo symbol without its exchange suffix ("VWRL"). */
@@ -162,12 +238,26 @@ function fxSeries(fx: Record<string, Series>, from: string, to: string): Series 
 }
 
 /** A listing's daily history in the base currency, or null when the history or its FX series is missing. */
-function baseHistory(l: CatalogEntry, d: AppData, base: string): Series | null {
+export function baseHistory(l: CatalogEntry, d: AppData, base: string): Series | null {
   const closes = d.histories[l.historyYahoo]?.closes
   if (!Array.isArray(closes) || closes.length === 0) return null
   if (l.historyCurrency === base) return closes
   const fx = fxSeries(d.fx, l.historyCurrency, base)
   return fx ? convertSeries(closes, fx) : null
+}
+
+/** Positions, cash and valuation now (with the last known quotes); null valuation without quotes or with bad trades. */
+export function portfolioNow(d: AppData): {
+  byId: Map<string, CatalogEntry>
+  positions: Map<string, { qty: number; costBase: number }>
+  cash: number
+  valuation: Valuation | null
+} {
+  const { base } = effectiveSettings(d.settings)
+  const byId = new Map(d.listings.map((l) => [l.id, l]))
+  const pos = knownPositions(d.trades, byId)
+  const c = cash(d.trades, d.moves)
+  return { byId, positions: pos ?? new Map(), cash: c, valuation: d.quotes && pos ? valuation(pos, d.quotes, d.listings, base, c) : null }
 }
 
 /** Open positions on listings the app knows; unknown listings (no catalog entry) are left out instead of failing. */
@@ -426,7 +516,8 @@ export function buildForecastInput(d: AppData): ForecastInput {
   let weights: Record<string, number> = Object.fromEntries(val.items.filter((i) => i.valueBase > 0).map((i) => [i.listingId, i.valueBase]))
   if (Object.keys(weights).length === 0) weights = Object.fromEntries(Object.entries(plan?.targets ?? {}).filter(([id, w]) => byId.has(id) && w > 0))
   const initial = Math.max(0, val.total)
-  const monthly = plan?.monthly ?? 0
+  // This month's amount, after the yearly increases so far; later increases are not modelled (simulate takes one amount).
+  const monthly = plan ? plannedAmount(plan, monthKey(d.now)) : 0
   if (Object.keys(weights).length === 0 || (initial <= 0 && monthly <= 0)) return { kind: 'empty' }
 
   const monthlyBase: Record<string, Series> = {}

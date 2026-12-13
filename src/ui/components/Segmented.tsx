@@ -6,11 +6,13 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  disabled = false,
 }: {
   label: string
   options: { value: T; label: string }[]
   value: T
   onChange: (v: T) => void
+  disabled?: boolean
 }) {
   const id = useId()
   return (
@@ -25,6 +27,7 @@ export function Segmented<T extends string | number>({
             type="button"
             className={o.value === value ? 'on' : undefined}
             aria-pressed={o.value === value}
+            disabled={disabled}
             onClick={() => onChange(o.value)}
           >
             {o.label}
