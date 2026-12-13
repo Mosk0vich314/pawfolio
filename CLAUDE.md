@@ -16,14 +16,26 @@ npm test             # Vitest, jsdom, Testing Library
 npm run typecheck    # tsc -b --noEmit
 npm run build        # tsc -b, then vite build -> dist/ (manifest.webmanifest, sw.js)
 npm run preview      # serve the production build
+npm run e2e          # build, then tests/e2e/smoke.mjs (Playwright, phone viewport, offline reload)
+py -3.13 -m pytest pipeline -q   # price pipeline tests (no network)
 ```
 
 ## Layout
 
-- `src/main.tsx` mounts `<App />`; `src/App.tsx` is the root component.
-- `src/test-setup.ts` loads jest-dom matchers for Vitest; tests sit next to the code as `*.test.tsx`.
-- `vite.config.ts` holds Vite, the PWA plugin (autoUpdate) and the Vitest config.
-- `public/` static assets; `.github/workflows/deploy.yml` publishes `dist/` to GitHub Pages.
+- `src/main.tsx` mounts `<App />`; `src/App.tsx` holds navigation (five tabs, "Altro" sub-screens, trade screen).
+- `src/domain/`: pure logic, no I/O (money, FX, costs, portfolio, history, block-bootstrap projection, plan,
+  diary, cat rules, catalog/profile validation).
+- `src/data/`: IndexedDB (`db.ts`), backup, price loaders (`prices.ts`, `DATA_URL`), GitHub API and gist sync.
+- `src/ui/`: screens; `models/` builds their view data (pure, tested), `components/` shared pieces, `actions.ts`
+  is the only place screens write to storage, `defaults.ts` the default settings.
+- Tests sit next to the code as `*.test.ts(x)`; `src/test-setup.ts` loads jest-dom. `tests/e2e/smoke.mjs` is the
+  end-to-end check: it serves `data/` in place of GitHub and answers the GitHub API with 503.
+- `pipeline/`: `fetch.py` downloads prices (yfinance) into `data/`; `.github/workflows/prices.yml` runs it hourly.
+- `catalog/ch.json` (funds) and `profiles/ch.json` (broker tariffs, stamp duty, notes): sourced data [R41].
+- `data/`: published prices read by the app (`quotes.json`, `history/`, `fx/`, `tickers.json`).
+- `public/cats/`: cat photo placeholders from `scripts/make_placeholders.py` (names and sizes in README).
+- `docs/design/`: chosen visual direction (B) and mockups; `docs/superpowers/`: spec and plan.
+- `vite.config.ts` holds Vite, the PWA plugin (autoUpdate, runtime cache of the data files) and the Vitest config.
 - `.superpowers/` is local planning scratch space, git-ignored; never commit it.
 
 ## Deployment
