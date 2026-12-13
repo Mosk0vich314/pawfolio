@@ -163,6 +163,13 @@ describe('buildHome', () => {
     expect(h.movers?.month.map((m) => m.ticker)).toEqual(['SWDA'])
   })
 
+  it('treats a deposit outside the plan as money in, not as a gain', () => {
+    const deposit = { id: 'd1', date: '2026-12-10', amountBase: 50, kind: 'deposit' as const }
+    const h = buildHome(data({ moves: [...moves, deposit] }))
+    expect(h.value?.total).toBeCloseTo(2668.92, 6)
+    expect(h.value?.month?.amount).toBeCloseTo(100.6, 6)
+  })
+
   it('leaves the period change empty when a start price is unknown', () => {
     const h = buildHome(data({ histories: {} }))
     expect(h.value?.total).toBeCloseTo(2618.92, 6)

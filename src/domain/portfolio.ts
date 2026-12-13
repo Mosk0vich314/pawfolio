@@ -24,7 +24,8 @@ export interface CashMove {
   id: string
   date: string
   amountBase: number
-  kind: 'contribution' | 'custody_fee' | 'withdrawal'
+  /** 'deposit' is money put in outside the plan: cash like a contribution, but it never counts as the month's plan contribution, for the streak or for milestones. */
+  kind: 'contribution' | 'deposit' | 'custody_fee' | 'withdrawal'
 }
 
 export interface ValuationItem {
@@ -82,14 +83,19 @@ export function positions(trades: Trade[]): Map<string, { qty: number; costBase:
   return out
 }
 
-/** Cash in the base currency: contributions and sale proceeds in, purchases, costs, custody fees and withdrawals out. */
+/** Cash in the base currency: contributions, deposits and sale proceeds in, purchases, costs, custody fees and withdrawals out. */
+/** True for the moves that bring money in: plan contributions and deposits outside the plan. */
+export function moneyIn(m: CashMove): boolean {
+  return m.kind === 'contribution' || m.kind === 'deposit'
+}
+
 export function cash(trades: Trade[], moves: CashMove[]): number {
   let c = 0
   for (const t of trades) {
     const gross = t.qty * t.price * t.fxToBase
     c += t.side === 'BUY' ? -(gross + t.costs.total) : gross - t.costs.total
   }
-  for (const m of moves) c += m.kind === 'contribution' ? m.amountBase : -m.amountBase
+  for (const m of moves) c += moneyIn(m) ? m.amountBase : -m.amountBase
   return c
 }
 

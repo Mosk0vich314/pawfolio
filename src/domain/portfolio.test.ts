@@ -57,6 +57,14 @@ describe('positions and cash', () => {
     expect(cash([], moves)).toBe(380)
   })
 
+  it('adds deposits outside the plan like contributions', () => {
+    const moves: CashMove[] = [
+      { id: '1', date: '2026-01-01', amountBase: 500, kind: 'contribution' },
+      { id: '2', date: '2026-01-02', amountBase: 50, kind: 'deposit' },
+    ]
+    expect(cash([], moves)).toBe(550)
+  })
+
   it('removes a position sold to zero', () => {
     const trades = [
       trade({ id: '1', side: 'BUY', qty: 3, price: 10 }),

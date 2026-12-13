@@ -192,6 +192,10 @@ describe('monthKey and monthStatus', () => {
   it('monthStatus ignores other kinds of moves', () => {
     expect(monthStatus([move('2026-04-02', 'custody_fee'), move('2026-04-03', 'withdrawal')], '2026-04-10')).toBe('pending')
   })
+
+  it('monthStatus stays pending after a deposit outside the plan', () => {
+    expect(monthStatus([move('2026-04-02', 'deposit')], '2026-04-10')).toBe('pending')
+  })
 })
 
 describe('streak', () => {
@@ -224,6 +228,12 @@ describe('streak', () => {
   it('ignores moves that are not contributions', () => {
     const fee: CashMove = { id: 'f', date: '2026-01-05', amountBase: 1, kind: 'custody_fee' }
     expect(streak([fee], '2026-02-10')).toEqual({ months: 0, paused: false })
+  })
+
+  it('does not count or extend the streak with deposits outside the plan', () => {
+    const dep = (date: string): CashMove => ({ id: date, date, amountBase: 50, kind: 'deposit' })
+    expect(streak([dep('2026-01-05')], '2026-01-10')).toEqual({ months: 0, paused: false })
+    expect(streak([c('2026-01-05'), dep('2026-02-05')], '2026-03-10')).toEqual({ months: 1, paused: true })
   })
 
   it('handles the year boundary when looking at the last complete month', () => {

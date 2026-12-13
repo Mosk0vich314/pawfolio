@@ -136,6 +136,7 @@ describe('Plan cash', () => {
     const p = renderPlan()
     const sec = screen.getByRole('region', { name: 'Liquidità' })
     expect(within(sec).getByText('In cassa: CHF 12.50')).toBeInTheDocument()
+    expect(within(sec).getByText(/non conta come versamento del piano/)).toBeInTheDocument()
     fireEvent.change(within(sec).getByLabelText('Versa in cassa (CHF)'), { target: { value: '0' } })
     fireEvent.click(within(sec).getByRole('button', { name: 'Versa' }))
     expect(within(sec).getByText("L'importo deve essere maggiore di zero.")).toBeInTheDocument()

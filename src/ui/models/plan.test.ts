@@ -39,6 +39,13 @@ describe('buildPlanView', () => {
     expect(buildPlanView(data()).status).toBe('done')
   })
 
+  it('stays pending after a deposit outside the plan, which goes into the cash', () => {
+    const deposit = { id: 'd1', date: '2026-12-10', amountBase: 50, kind: 'deposit' as const }
+    const v = buildPlanView(data({ moves: [...pendingMonth.moves, deposit] }))
+    expect(v.status).toBe('pending')
+    expect(v.cash).toBeCloseTo(228.92, 6)
+  })
+
   it('suggests a rebalance only when a class is more than 5 points off and a year has passed [R13]', () => {
     expect(buildPlanView(data()).rebalance).toBeNull()
     const plan = { ...settings().plan, targets: { [VWRL.id]: 0.6, [AGGS.id]: 0.4 } }

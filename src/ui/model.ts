@@ -8,7 +8,7 @@ import { commonWindow, toMonthly } from '../domain/history'
 import { valueAt } from '../domain/money'
 import { monthKey, monthStatus, plannedAmount, streak } from '../domain/plan'
 import type { PlanSettings } from '../domain/plan'
-import { cash, movers, positions, valuation } from '../domain/portfolio'
+import { cash, moneyIn, movers, positions, valuation } from '../domain/portfolio'
 import type { CashMove, PricesAt, Trade, Valuation } from '../domain/portfolio'
 import { mixMonthlyReturns, simulate } from '../domain/projection'
 import type { ProjectionResult } from '../domain/projection'
@@ -389,7 +389,7 @@ function periodChange(
   }
   const flows = d.moves
     .filter((m) => inPeriod(m.date))
-    .reduce((s, m) => s + (m.kind === 'contribution' ? m.amountBase : m.kind === 'withdrawal' ? -m.amountBase : 0), 0)
+    .reduce((s, m) => s + (moneyIn(m) ? m.amountBase : m.kind === 'withdrawal' ? -m.amountBase : 0), 0)
   const amount = nowTotal - startValue - flows
   const invested = startValue + flows
   return { amount, pct: invested > 0 ? amount / invested : null }

@@ -27,6 +27,14 @@ describe('exportAll / importAll', () => {
     expect(await getSettings()).toEqual(settings({ lastRebalanceSuggestion: '2026-06-01' }))
   })
 
+  it('round-trips a deposit outside the plan', async () => {
+    await putCash(cashMove('d1', { kind: 'deposit', amountBase: 50 }))
+    const json = await exportAll()
+    await resetDb()
+    await importAll(json)
+    expect(await listCash()).toEqual([cashMove('d1', { kind: 'deposit', amountBase: 50 })])
+  })
+
   it('writes schemaVersion and exportedAt', async () => {
     const doc = JSON.parse(await exportAll())
     expect(doc.schemaVersion).toBe(1)

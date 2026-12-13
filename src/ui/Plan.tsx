@@ -176,7 +176,7 @@ function Cash({ view, onDeposit }: { view: PlanView; onDeposit: (amount: number)
       <h2 id={ids.head}>Liquidità</h2>
       <p>{`In cassa: ${formatMoney(Math.max(0, view.cash), view.base)}`}</p>
       <p className="note">
-        Per comprare fuori dal piano puoi versare in cassa senza investire subito. Conta come versamento del mese.
+        Per comprare fuori dal piano puoi versare in cassa senza investire subito. È liquidità in più: non conta come versamento del piano del mese.
       </p>
       <label htmlFor={ids.amount}>{`Versa in cassa (${view.base})`}</label>
       <input id={ids.amount} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />

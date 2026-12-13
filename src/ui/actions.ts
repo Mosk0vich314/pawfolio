@@ -61,9 +61,9 @@ export async function recordContribution(r: { move: CashMove; trades: Trade[]; p
   await tx.done
 }
 
-/** Money put in cash without buying, for trades outside the plan; it counts as a contribution of its month. */
+/** Money put in cash without buying, for trades outside the plan; it is not the month's plan contribution. */
 export async function recordDeposit(amount: number, date: string): Promise<void> {
-  await (await openDb()).put('cash', { id: newId('c'), date, amountBase: Math.round(amount * 100) / 100, kind: 'contribution' })
+  await (await openDb()).put('cash', { id: newId('c'), date, amountBase: Math.round(amount * 100) / 100, kind: 'deposit' })
 }
 
 export async function recordTrade(t: Trade): Promise<void> {

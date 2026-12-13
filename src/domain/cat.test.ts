@@ -103,6 +103,11 @@ describe('milestones', () => {
     expect(unlocked({})).toEqual([])
   })
 
+  it('a deposit outside the plan unlocks nothing, whatever the months it covers', () => {
+    const deposits: CashMove[] = contributions('2024-01', 24).map((m) => ({ ...m, kind: 'deposit' }))
+    expect(unlocked({ moves: deposits, now: '2026-12-13' })).toEqual([])
+  })
+
   it('first_contribution: at the first contribution', () => {
     expect(unlocked({ moves: [contribution('2026-12')] })).toEqual(['first_contribution'])
   })

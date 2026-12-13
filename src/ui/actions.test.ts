@@ -70,10 +70,10 @@ describe('recordContribution', () => {
 })
 
 describe('recordDeposit', () => {
-  it('records a contribution without trades', async () => {
+  it('records a deposit outside the plan, without trades', async () => {
     await recordDeposit(200.004, '2026-12-11')
     const [c] = await listCash()
-    expect(c).toMatchObject({ date: '2026-12-11', amountBase: 200, kind: 'contribution' })
+    expect(c).toMatchObject({ date: '2026-12-11', amountBase: 200, kind: 'deposit' })
     expect(await listTrades()).toEqual([])
   })
 })

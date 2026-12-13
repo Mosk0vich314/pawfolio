@@ -80,7 +80,7 @@ function checkCash(c: unknown): asserts c is CashMove {
     !isString(c.id) ||
     !isString(c.date) ||
     !isNumber(c.amountBase) ||
-    !['contribution', 'custody_fee', 'withdrawal'].includes(c.kind as string)
+    !['contribution', 'deposit', 'custody_fee', 'withdrawal'].includes(c.kind as string)
   ) {
     throw invalid('un movimento di cassa non ha il formato atteso')
   }
