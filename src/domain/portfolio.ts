@@ -83,12 +83,12 @@ export function positions(trades: Trade[]): Map<string, { qty: number; costBase:
   return out
 }
 
-/** Cash in the base currency: contributions, deposits and sale proceeds in, purchases, costs, custody fees and withdrawals out. */
 /** True for the moves that bring money in: plan contributions and deposits outside the plan. */
 export function moneyIn(m: CashMove): boolean {
   return m.kind === 'contribution' || m.kind === 'deposit'
 }
 
+/** Cash in the base currency: contributions, deposits and sale proceeds in, purchases, costs, custody fees and withdrawals out. */
 export function cash(trades: Trade[], moves: CashMove[]): number {
   let c = 0
   for (const t of trades) {

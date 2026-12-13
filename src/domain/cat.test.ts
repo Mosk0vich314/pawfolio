@@ -227,6 +227,11 @@ describe('milestones', () => {
       expect(unlocked({ moves, series: falling, trades: later, now: '2026-12-21' })).toContain('year_no_panic')
     })
 
+    it('counts a sale of a listing with no price series as a possible panic sale', () => {
+      const trades = [trade({ side: 'SELL', date: '2026-03-25', listingId: 'NOSERIES' })]
+      expect(unlocked({ moves, series, trades, now: '2026-12-13' })).not.toContain('year_no_panic')
+    })
+
     it('needs a first contribution', () => {
       expect(unlocked({ now: '2030-01-01' })).not.toContain('year_no_panic')
     })

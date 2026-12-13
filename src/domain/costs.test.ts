@@ -21,6 +21,7 @@ function preset(over: Partial<BrokerPreset> = {}): BrokerPreset {
 const profile: CountryProfile = {
   id: 'ch',
   currency: 'CHF',
+  domicile: 'CH',
   stampDuty: { domestic: 0.00075, foreign: 0.0015, sources: src },
   brokers: [],
   benchmarkListingId: '',
@@ -37,6 +38,12 @@ describe('stampDutyRate', () => {
 
   it('charges the domestic rate on a Swiss fund', () => {
     expect(stampDutyRate('CH', preset(), profile)).toBe(0.00075)
+  })
+
+  it("takes the home domicile from the profile, not from a fixed 'CH'", () => {
+    const other = { ...profile, id: 'de' as CountryProfile['id'], domicile: 'DE' }
+    expect(stampDutyRate('DE', preset(), other)).toBe(0.00075)
+    expect(stampDutyRate('CH', preset(), other)).toBe(0.0015)
   })
 
   it('charges nothing through a foreign broker', () => {

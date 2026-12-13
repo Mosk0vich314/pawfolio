@@ -109,6 +109,8 @@ export function simulate(o: SimulateInput): ProjectionResult {
   if (!(nPaths >= 1) || !Number.isInteger(nPaths)) throw new Error('simulate: nPaths must be a positive integer')
   if (n < blockMonths) throw new Error(`simulate: ${n} returns are fewer than blockMonths (${blockMonths})`)
   if (n < 12) throw new Error(`simulate: at least 12 monthly returns are needed for the 12-month figures, got ${n}`)
+  if (!o.returns.every((r) => Number.isFinite(r) && r > -1)) throw new Error('simulate: every return must be a finite number above -100%')
+  if (!(Number.isFinite(o.years) && o.years > 0)) throw new Error('simulate: years must be a positive finite number')
 
   const months = Math.max(0, Math.round(o.years * 12))
   const returns = Float64Array.from(o.returns)

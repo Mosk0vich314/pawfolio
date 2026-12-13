@@ -63,6 +63,21 @@ describe('fxRate', () => {
     expect(fxRate('CHF', 'CHF', quotes)).toEqual({ rate: 1, asOf: '2026-12-13', stale: false })
   })
 
+  it('ignores a direct quote of 0 or not finite and uses the inverse when it is usable', () => {
+    const q = (direct: number, inverse?: number): QuotesFile => ({
+      generatedAt: '2026-12-13T00:00:00Z',
+      quotes: {
+        'USDCHF=X': { price: direct, prevClose: null, currency: 'CHF', asOf: '2026-12-12', stale: false },
+        ...(inverse === undefined ? {} : { 'CHFUSD=X': { price: inverse, prevClose: null, currency: 'USD', asOf: '2026-12-11', stale: false } }),
+      },
+    })
+    expect(() => fxRate('USD', 'CHF', q(0))).toThrow('USDCHF=X')
+    expect(() => fxRate('USD', 'CHF', q(Number.NaN))).toThrow('USDCHF=X')
+    expect(() => fxRate('USD', 'CHF', q(-1))).toThrow('USDCHF=X')
+    expect(fxRate('USD', 'CHF', q(0, 1.25)).rate).toBeCloseTo(0.8, 12)
+    expect(() => fxRate('USD', 'CHF', q(0, Number.POSITIVE_INFINITY))).toThrow('USDCHF=X')
+  })
+
   it('throws naming the pair when neither direction exists', () => {
     expect(() => fxRate('GBP', 'CHF', quotes)).toThrow('GBPCHF=X')
   })

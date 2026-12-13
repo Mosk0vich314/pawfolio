@@ -81,6 +81,8 @@ export function allocateContribution(a: {
   let spent = 0
   for (const r of rows) {
     const money = allot.get(r.id) ?? 0
+    // Nothing to buy: the listing and its quote are not needed.
+    if (money <= EPS) continue
     const listing = a.listings.find((l) => l.id === r.id)
     if (!listing) throw new Error(`Unknown listing ${r.id}`)
     const quote = a.quotes.quotes[listing.yahoo]

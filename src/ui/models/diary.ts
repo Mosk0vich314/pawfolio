@@ -16,6 +16,8 @@ export interface DiaryEntry {
   /** Value traded in the base currency, before costs. */
   amountBase: number
   reason: string
+  /** A plan trade (a rebalancing opened from the plan): never compared, so it has no review date. */
+  plan: boolean
   /** dd.mm.yyyy from which the comparison is due. */
   reviewFrom: string
   /** Null when a series is missing and no comparison can be made. */
@@ -60,6 +62,7 @@ export function buildDiary(d: AppData): DiaryEntry[] {
         qty: t.qty,
         amountBase: t.qty * t.price * t.fxToBase,
         reason: (t.reason ?? '').trim(),
+        plan: t.source === 'plan',
         reviewFrom: shortDate(addMonths(t.date, 6)),
         review:
           r && r.label !== 'Confronto non disponibile'

@@ -1,6 +1,7 @@
 {
   "id": "ch",
   "currency": "CHF",
+  "domicile": "CH",
   "stampDuty": {
     "domestic": 0.00075,
     "foreign": 0.0015,

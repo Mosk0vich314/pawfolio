@@ -22,6 +22,7 @@ function preset(over: Partial<BrokerPreset> = {}): BrokerPreset {
 const profile: CountryProfile = {
   id: 'ch',
   currency: 'CHF',
+  domicile: 'CH',
   stampDuty: { domestic: 0.00075, foreign: 0.0015, sources: src },
   brokers: [],
   benchmarkListingId: '',
@@ -76,6 +77,21 @@ const plan = (targets: Record<string, number>): PlanSettings => ({ monthly: 500,
 describe('allocateContribution', () => {
   const listings = [listing('A'), listing('B')]
   const common = { quotes: quotes({ A: 10, B: 10 }), listings, base: 'CHF', preset: preset(), profile }
+
+  it('skips a fund that gets no money before looking up its listing or quote', () => {
+    // C is far above its target, so the whole amount goes to A; C has no quote and is not in the listings.
+    const r = allocateContribution({
+      ...common,
+      quotes: quotes({ A: 10 }),
+      amount: 100,
+      cash: 0,
+      plan: plan({ A: 0.5, C: 0.5 }),
+      valuation: val({ C: 1000 }),
+    })
+    expect(r.orders.map((o) => o.listingId)).toEqual(['A'])
+    expect(r.orders[0].qty).toBe(10)
+    expect(r.leftoverCash).toBe(0)
+  })
 
   it('puts the whole amount into the most underweight fund (targets 60/40, current 70/30)', () => {
     const r = allocateContribution({ ...common, amount: 10, cash: 0, plan: plan({ A: 0.6, B: 0.4 }), valuation: val({ A: 70, B: 30 }) })

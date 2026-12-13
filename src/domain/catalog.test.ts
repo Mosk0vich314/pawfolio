@@ -36,10 +36,8 @@ describe('Swiss catalog', () => {
     for (const e of catalog) expect(e.id).toBe(`${e.isin}:${e.exchange}:${e.currency}`)
   })
 
-  it('treats every bond fund as broad', () => {
-    const bonds = catalog.filter((e) => e.role === 'bond_chf' || e.role === 'bond_global_chf_hedged')
-    expect(bonds.length).toBeGreaterThan(0)
-    for (const e of bonds) expect({ id: e.id, breadth: e.breadth }).toEqual({ id: e.id, breadth: 'broad' })
+  it('treats every catalog fund as broad (only single stocks added by the user are not)', () => {
+    for (const e of catalog) expect({ id: e.id, breadth: e.breadth }).toEqual({ id: e.id, breadth: 'broad' })
   })
 
   it('lists every Yahoo symbol in data/tickers.json', () => {
@@ -78,6 +76,16 @@ describe('Swiss country profile', () => {
   it('passes validation', () => {
     expect(profile.id).toBe('ch')
     expect(profile.currency).toBe('CHF')
+    expect(profile.domicile).toBe('CH')
+  })
+
+  it('throws on a missing or malformed home domicile', () => {
+    const none = clone(profileJson) as Record<string, unknown>
+    delete none.domicile
+    expect(() => validateProfile(none)).toThrow(/domicile/)
+    const bad = clone(profileJson) as Record<string, unknown>
+    bad.domicile = 'ch'
+    expect(() => validateProfile(bad)).toThrow(/domicile/)
   })
 
   it('uses a benchmark listing from the catalog, VWRL.SW', () => {

@@ -222,7 +222,7 @@
     "name": "iShares Core SPI ETF (CH)",
     "issuer": "iShares (BlackRock)",
     "role": "equity_ch",
-    "breadth": "narrow",
+    "breadth": "broad",
     "index": "Switzerland SPI Index (CHF)",
     "domicile": "CH",
     "ter": 0.001,

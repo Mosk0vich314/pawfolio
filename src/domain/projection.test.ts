@@ -146,6 +146,18 @@ describe('simulate', () => {
     expect(simulate({ ...base, returns: noisy(119), nPaths: 20 }).meta.warning).toBe('too_short')
   })
 
+  it('throws on a return that is not finite or is -100% or worse, and on a horizon that is not a positive number', () => {
+    const ok = noisy(24)
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, -1, -1.5]) {
+      const returns = [...ok]
+      returns[5] = bad
+      expect(() => simulate({ ...base, returns, nPaths: 5 })).toThrow(/return/)
+    }
+    for (const years of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => simulate({ ...base, years, returns: ok, nPaths: 5 })).toThrow(/years/)
+    }
+  })
+
   it('throws when there are fewer returns than blockMonths', () => {
     expect(() => simulate({ ...base, returns: noisy(11) })).toThrow(/blockMonths/)
     expect(() => simulate({ ...base, returns: noisy(5), blockMonths: 6 })).toThrow(/blockMonths/)

@@ -106,6 +106,12 @@ describe('valuation', () => {
     expect(v.items[0].asOf).toBe('2026-12-10')
   })
 
+  it('does not value a USD holding at 0 as fresh when USDCHF is quoted at 0', () => {
+    const pos = positions([trade({ side: 'BUY', qty: 10, price: 100, currency: 'USD', fxToBase: 0.9 })])
+    const v = valuation(pos, quotes({ 'A.Y': fresh(110, 'USD'), 'USDCHF=X': fresh(0) }), [listing('A', 'USD')], 'CHF')
+    expect(v.items[0]).toMatchObject({ valueBase: 900, stale: true, asOf: '' })
+  })
+
   it('falls back to average cost when the FX pair is missing', () => {
     const v = valuation(pos, quotes({ 'A.Y': fresh(100, 'USD') }), [listing('A', 'USD')], 'CHF')
     expect(v.items[0]).toMatchObject({ valueBase: 900, stale: true, asOf: '' })

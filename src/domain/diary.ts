@@ -56,7 +56,7 @@ export function reviewDecision(
   const due = t.source === 'manual' && end >= addMonths(day, REVIEW_MONTHS)
 
   let label: string
-  if (t.source !== 'manual') label = 'Acquisto del piano: nessun confronto'
+  if (t.source !== 'manual') label = isBuy ? 'Acquisto del piano: nessun confronto' : 'Vendita per il ribilanciamento: nessun confronto'
   else if (!due) label = 'Il confronto sarà pronto dopo sei mesi'
   else if (round2(decisionValue) === round2(alternativeValue)) label = 'Risultato simile'
   else if (isBuy) label = decisionValue > alternativeValue ? 'Hai fatto meglio del mondo intero' : 'Il mondo intero avrebbe reso di più'

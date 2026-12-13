@@ -81,6 +81,8 @@ export interface HistoryFile {
 export interface CountryProfile {
   id: 'ch'
   currency: 'CHF'
+  /** ISO 3166 alpha-2 code of the profile's country: funds domiciled there pay the domestic stamp duty rate. */
+  domicile: string
   /** Stamp duty per party on each trade through a domestic securities dealer. */
   stampDuty: { domestic: number; foreign: number; sources: Source[] }
   brokers: BrokerPreset[]

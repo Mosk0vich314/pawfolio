@@ -9,13 +9,13 @@ export interface CostBreakdown {
   total: number
 }
 
-/** ISO country code of the only profile so far (`ch`); funds domiciled there pay the domestic stamp duty rate. */
-const HOME_DOMICILE = 'CH'
-
-/** Stamp duty rate on a trade: none through a foreign broker, else the domestic or foreign rate by fund domicile. */
+/**
+ * Stamp duty rate on a trade: none through a foreign broker, else the domestic rate for a fund domiciled in the
+ * profile's country and the foreign rate for any other.
+ */
 export function stampDutyRate(domicile: string, preset: BrokerPreset, profile: CountryProfile): number {
   if (preset.foreignBroker) return 0
-  return domicile === HOME_DOMICILE ? profile.stampDuty.domestic : profile.stampDuty.foreign
+  return domicile === profile.domicile ? profile.stampDuty.domestic : profile.stampDuty.foreign
 }
 
 /** Commission, FX spread (only when the trading currency differs from the base currency) and stamp duty of one trade. */

@@ -143,9 +143,12 @@ export function validateProfile(p: unknown): CountryProfile {
   const ww = obj(o.worldWeightOfHome, 'profile.worldWeightOfHome')
   if (!Array.isArray(o.brokers) || o.brokers.length === 0) fail('profile.brokers', 'expected at least one preset')
   if (!Array.isArray(o.notes)) fail('profile.notes', 'expected an array')
+  const domicile = str(o, 'domicile', 'profile')
+  if (!/^[A-Z]{2}$/.test(domicile)) fail('profile.domicile', 'expected an ISO 3166 alpha-2 code such as CH')
   return {
     id: 'ch',
     currency: 'CHF',
+    domicile,
     stampDuty: {
       domestic: num(sd, 'domestic', 'profile.stampDuty', 0, 0.1),
       foreign: num(sd, 'foreign', 'profile.stampDuty', 0, 0.1),

@@ -132,7 +132,8 @@ const rules: Record<MilestoneId, (s: HabitState) => boolean> = {
   months_24: (s) => streak(s.moves, s.now).months >= 24,
   // Held: one broad global equity fund, or two broad funds of different roles.
   first_diversified: isDiversified,
-  // Twelve months have passed since the first contribution and no sale within them was a possible panic sale.
+  // Twelve months have passed since the first contribution and no sale within them was a possible panic sale. A sale
+  // of a listing with no price series cannot be cleared, so it counts as a possible one.
   year_no_panic: (s) => {
     const [first] = contributionDates(s.moves)
     if (first === undefined) return false
@@ -141,7 +142,7 @@ const rules: Record<MilestoneId, (s: HabitState) => boolean> = {
     return !s.trades.some((t) => {
       const day = t.date.slice(0, 10)
       const series = s.series.get(t.listingId)
-      return t.side === 'SELL' && day >= first && day <= end && series !== undefined && isPossiblePanicSale(t, series)
+      return t.side === 'SELL' && day >= first && day <= end && (series === undefined || isPossiblePanicSale(t, series))
     })
   },
   // A manual trade has a reason that is not blank.

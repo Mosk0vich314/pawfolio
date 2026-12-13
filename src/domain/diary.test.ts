@@ -82,6 +82,13 @@ describe('reviewDecision', () => {
     expect(r.due).toBe(false)
   })
 
+  it('labels a plan sale (a rebalancing) as a sale, not as a plan purchase', () => {
+    const sale = reviewDecision(trade({ side: 'SELL', source: 'plan' }), own, bench, '2027-01-15')
+    expect(sale.due).toBe(false)
+    expect(sale.label).toBe('Vendita per il ribilanciamento: nessun confronto')
+    expect(reviewDecision(trade({ side: 'BUY', source: 'plan' }), own, bench, '2027-01-15').label).toBe('Acquisto del piano: nessun confronto')
+  })
+
   it('is not due, and says so, when a series cannot be read at the trade date', () => {
     const r = reviewDecision(trade({ side: 'BUY' }), [['2026-03-01', 100]], bench, '2026-07-15')
     expect(r.due).toBe(false)

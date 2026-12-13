@@ -56,6 +56,13 @@ describe('buildDiary', () => {
     expect(e.reviewFrom).toBe('20.05.2027')
   })
 
+  it('labels a rebalancing sale from the plan as such, with no review date', () => {
+    const rebalance: Trade = { ...manualSell, id: 'r1', source: 'plan', reason: 'Ribilanciamento annuale' }
+    render(<Diary entries={buildDiary(data({ trades: [...trades, rebalance] }))} base="CHF" />)
+    expect(screen.getByText('Vendita per il ribilanciamento: nessun confronto.')).toBeInTheDocument()
+    expect(screen.queryByText(/Acquisto del piano/)).not.toBeInTheDocument()
+  })
+
   it('says when the comparison cannot be made', () => {
     const e = buildDiary(data({ histories: {} })).find((x) => x.id === 'm1')!
     expect(e.review).toBeNull()

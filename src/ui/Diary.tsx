@@ -27,7 +27,7 @@ export function Diary({ entries, base }: { entries: DiaryEntry[]; base: string }
               <p className="lab">{`${e.side === 'BUY' ? 'Acquisto' : 'Vendita'} · ${e.date} · ${e.ticker} · ${shares(e.qty)} · ${base} ${amount(e.amountBase)}`}</p>
               {e.reason ? <p className="reason">{e.reason}</p> : <p className="muted">Nessun motivo scritto.</p>}
               {e.review === null && <p className="note">Storico non disponibile: il confronto non si può fare.</p>}
-              {e.review && !e.review.due && <p className="note">{`${e.review.label}, dal ${e.reviewFrom}.`}</p>}
+              {e.review && !e.review.due && <p className="note">{e.plan ? `${e.review.label}.` : `${e.review.label}, dal ${e.reviewFrom}.`}</p>}
               {e.review?.due && (
                 <>
                   <dl className="costs">
