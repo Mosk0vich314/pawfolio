@@ -6,3 +6,5 @@ dist-ssr
 .vite
 *.log
 .superpowers/
+__pycache__/
+.pytest_cache/

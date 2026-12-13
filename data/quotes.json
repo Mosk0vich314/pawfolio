@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-13T14:50:26Z",
+  "quotes": {
+    "EURCHF=X": {
+      "asOf": "2026-12-11",
+      "currency": "CHF",
+      "prevClose": 0.93095,
+      "price": 0.93095,
+      "stale": false
+    },
+    "GBPCHF=X": {
+      "asOf": "2026-12-13",
+      "currency": "CHF",
+      "prevClose": 1.11651,
+      "price": 1.115,
+      "stale": false
+    },
+    "USDCHF=X": {
+      "asOf": "2026-12-13",
+      "currency": "CHF",
+      "prevClose": 0.86512,
+      "price": 0.8625,
+      "stale": false
+    },
+    "VWRL.SW": {
+      "asOf": "2026-12-11",
+      "currency": "CHF",
+      "prevClose": 148.880005,
+      "price": 148.259995,
+      "stale": false
+    }
+  }
+}
