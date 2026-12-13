@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { formatMoney } from '../domain/money'
 import { CatCard } from './components/CatCard'
 import { FanChart } from './components/FanChart'
+import { MethodLine } from './components/MethodLine'
 import { Movers } from './components/Movers'
 import { roundedAmount, signedAmount, signedPct, valuesLabel } from './format'
 import type { Change, HomeView, ProjectionState } from './model'
@@ -116,6 +117,7 @@ export function Home({
               e <b>{roundedAmount(fan.p90[end], 100)}</b>; metà dei percorsi sopra <b>{roundedAmount(fan.p50[end], 100)}</b>.
             </p>
             <FanChart result={fan} startYear={startYear} label={`Ventaglio della proiezione a ${horizon} anni`} compact />
+            {projection.kind === 'ready' && <MethodLine meta={fan.meta} historyEnd={projection.historyEnd} base={base} />}
             <button type="button" className="cta" onClick={onOpenForecast}>
               Apri la proiezione
             </button>

@@ -80,6 +80,17 @@ describe('Home', () => {
     expect(open).toHaveBeenCalledOnce()
   })
 
+  it('shows the history window, method, paths and seed under the small fan [R17]', () => {
+    renderHome()
+    expect(screen.getByText('Storico 2012-2026 · 5000 percorsi · seme 42')).toBeInTheDocument()
+    expect(screen.getByText('Bootstrap a blocchi di 12 mesi dei rendimenti mensili del tuo mix, in CHF.')).toBeInTheDocument()
+  })
+
+  it('shows no method line when the history is too short to project', () => {
+    renderHome(view(), { kind: 'too_short', limiting: ['SWDA'], years: 7.8 })
+    expect(screen.queryByText(/percorsi · seme/)).not.toBeInTheDocument()
+  })
+
   it('invites the first contribution when there is no portfolio', () => {
     renderHome(
       view({

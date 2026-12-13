@@ -1,4 +1,5 @@
 import { FanChart } from './components/FanChart'
+import { MethodLine } from './components/MethodLine'
 import { Segmented } from './components/Segmented'
 import { percent, roundedAmount, shortMoney, signedPct, valuesLabel } from './format'
 import type { ProjectionState } from './model'
@@ -76,11 +77,7 @@ function Body({ state, base, horizon, real, startYear }: { state: ProjectionStat
         <p className="note">
           {`Intervallo plausibile ricavato da ${yearsOfHistory} anni di rendimenti passati del tuo mix, in ${base}, al netto dei costi. Non è una previsione: il futuro può essere peggiore della banda più bassa.`}
         </p>
-        <p className="method">
-          <b>{`Storico ${meta.historyStart.slice(0, 4)}-${state.historyEnd.slice(0, 4)} · ${meta.nPaths} percorsi · seme ${meta.seed}`}</b>
-          <br />
-          {`Bootstrap a blocchi di ${meta.blockMonths} mesi dei rendimenti mensili del tuo mix, in ${base}.`}
-        </p>
+        <MethodLine meta={meta} historyEnd={state.historyEnd} base={base} />
       </section>
       <div className="grid">
         {fig('Versato in totale', roundedAmount(r.contributed[end]), `${base}, in ${years(horizon)}`)}
