@@ -36,6 +36,12 @@ describe('Swiss catalog', () => {
     for (const e of catalog) expect(e.id).toBe(`${e.isin}:${e.exchange}:${e.currency}`)
   })
 
+  it('treats every bond fund as broad', () => {
+    const bonds = catalog.filter((e) => e.role === 'bond_chf' || e.role === 'bond_global_chf_hedged')
+    expect(bonds.length).toBeGreaterThan(0)
+    for (const e of bonds) expect({ id: e.id, breadth: e.breadth }).toEqual({ id: e.id, breadth: 'broad' })
+  })
+
   it('lists every Yahoo symbol in data/tickers.json', () => {
     for (const e of catalog) {
       expect(tickersJson.tickers).toContain(e.yahoo)
