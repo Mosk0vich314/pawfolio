@@ -61,6 +61,8 @@ Il token resta solo sul dispositivo dove lo inserisci: non entra nei backup né 
 
 ## Le foto del gatto
 
+L'elenco da spuntare delle foto da trovare, con le scene suggerite, è in `docs/cat-photos.md`.
+
 Le immagini in `public/cats/` sono segnaposto: rettangoli a tinta unita con scritto il nome e la misura. Per
 metterci le tue foto, sostituisci ogni file con una foto JPEG **con lo stesso nome e la stessa misura in pixel**,
 poi `npm run build` (il service worker le mette in cache per l'uso offline).
