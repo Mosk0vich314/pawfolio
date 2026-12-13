@@ -82,15 +82,20 @@ async function routeData(context, stats) {
 }
 
 async function main() {
-  await mkdir(SHOTS, { recursive: true })
-  const preview = await startPreview()
-  const browser = await chromium.launch()
+  let preview = null
+  let browser = null
   const stats = { fromPage: 0, fromWorker: 0, missing: new Set() }
   const results = []
   const shots = []
   const pageErrors = []
   const foreign = new Set()
   try {
+    await mkdir(SHOTS, { recursive: true })
+    preview = await startPreview()
+    browser = await chromium.launch().catch((e) => {
+      console.log('Chromium could not start; if it is not installed, run: npx playwright install chromium')
+      throw e
+    })
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
@@ -247,9 +252,11 @@ async function main() {
     await context.setOffline(false)
     await context.close()
   } catch (e) {
-    if (!(e instanceof Failure) && !results.some((r) => !r.ok)) results.push({ name: 'setup', ok: false, error: e.message })
+    // A failing step has recorded itself; anything else failed while setting up.
+    if (!results.some((r) => !r.ok)) results.push({ name: 'setup', ok: false, error: e.message.split('\n')[0] })
   } finally {
-    await browser.close()
+    // Close the browser first, but never let a failing close skip stopping the preview server.
+    await browser?.close().catch(() => {})
     preview?.kill()
   }
 
