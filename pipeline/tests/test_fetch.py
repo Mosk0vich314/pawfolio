@@ -65,6 +65,30 @@ def test_failed_ticker_keeps_last_price(tmp_path, fake_yf):
     assert json.loads((data / "history" / "VWRL.SW.json").read_text(encoding="utf-8"))["closes"][-1][1] == 105.123457
 
 
+def test_history_failure_keeps_previous_as_of(tmp_path, fake_yf):
+    data = make_data(tmp_path)
+    fetch.main(data, yf=good_yf(fake_yf), now=NOW)
+    # quote works but the history download returns nothing
+    no_history = fake_yf({"VWRL.SW": info(106.0, 105.0), "USDCHF=X": info(0.8, 0.79)},
+                         {"USDCHF=X": closes(0.79, 0.795, 0.8)})
+    assert fetch.main(data, yf=no_history, now=LATER) == 1
+
+    quotes = json.loads((data / "quotes.json").read_text(encoding="utf-8"))["quotes"]
+    assert quotes["VWRL.SW"]["price"] == 106.0
+    assert quotes["VWRL.SW"]["asOf"] == "2026-12-12"  # not the run date 2026-12-14
+    # the old history file is left alone
+    assert json.loads((data / "history" / "VWRL.SW.json").read_text(encoding="utf-8"))["closes"][-1][1] == 105.123457
+
+
+def test_history_failure_without_previous_quote_uses_run_date(tmp_path, fake_yf):
+    data = make_data(tmp_path)
+    no_history = fake_yf({"VWRL.SW": info(106.0, 105.0), "USDCHF=X": info(0.8, 0.79)},
+                         {"USDCHF=X": closes(0.79, 0.795, 0.8)})
+    assert fetch.main(data, yf=no_history, now=NOW) == 1
+    quotes = json.loads((data / "quotes.json").read_text(encoding="utf-8"))["quotes"]
+    assert quotes["VWRL.SW"]["asOf"] == "2026-12-13"
+
+
 def test_failed_ticker_without_previous_data_is_omitted(tmp_path, fake_yf):
     data = make_data(tmp_path)
     broken = fake_yf({"VWRL.SW": info(None), "USDCHF=X": info(0.8)}, {"USDCHF=X": closes(0.8)})

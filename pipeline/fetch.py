@@ -99,8 +99,9 @@ def main(data_dir: Path, yf=None, now: datetime | None = None) -> int:
             if symbol in old_quotes:
                 quotes[symbol] = {**old_quotes[symbol], "stale": True}
             continue
-        # asOf is the last daily bar, so it moves only when the market produced new data
-        as_of = now.strftime("%Y-%m-%d")
+        # asOf is the last daily bar, so it moves only when the market produced new data; when the history
+        # download fails it keeps the previous value (the run date only if there is none)
+        as_of = old_quotes.get(symbol, {}).get("asOf") or now.strftime("%Y-%m-%d")
         try:
             s = provider.history(symbol, q.currency)
             if s.empty:
