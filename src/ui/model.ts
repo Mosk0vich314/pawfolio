@@ -37,7 +37,7 @@ export interface AppData {
   fx: Record<string, Series>
   /** Symbols added by the user that have no quote yet, so no listing (ruling R-27). */
   pendingTickers?: string[]
-  /** Changes of the plan amount and acted-on rebalances, for the milestones. */
+  /** Changes of the plan amount and acted-on rebalances, kept in the history and the backup; no milestone reads them. */
   planHistory?: PlanChange[]
   rebalances?: string[]
   /** YYYY-MM of the last contribution reminder shown. */

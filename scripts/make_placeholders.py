@@ -14,21 +14,8 @@ CATS = ROOT / "public" / "cats"
 PUBLIC = ROOT / "public"
 
 MOODS = ["proud", "waiting", "thoughtful", "dozing"]
-# Same order as MILESTONE_IDS in src/domain/cat.ts.
-MILESTONES = [
-    "first_contribution",
-    "months_3",
-    "months_6",
-    "months_12",
-    "months_24",
-    "first_diversified",
-    "year_no_panic",
-    "first_reason",
-    "held_6_months",
-    "rebalanced_once",
-    "plan_increase",
-    "year_complete",
-]
+# Same names as PhotoGroup in src/domain/cat.ts; milestones of one group share a photo.
+MILESTONE_GROUPS = ["steady", "choices", "patience"]
 EMPTY_STATES = ["no-portfolio", "no-prices", "offline"]
 
 # Flat background and text colour per slot group.
@@ -100,8 +87,8 @@ def main() -> None:
     CATS.mkdir(parents=True, exist_ok=True)
     for mood in MOODS:
         placeholder(CATS / f"mood-{mood}.jpg", (1080, 1080), "mood")
-    for milestone in MILESTONES:
-        placeholder(CATS / f"milestone-{milestone}.jpg", (800, 800), "milestone")
+    for group in MILESTONE_GROUPS:
+        placeholder(CATS / f"milestone-{group}.jpg", (800, 800), "milestone")
     for state in EMPTY_STATES:
         placeholder(CATS / f"empty-{state}.jpg", (1200, 800), "empty")
     icon(PUBLIC / "icon-512.png", 512)

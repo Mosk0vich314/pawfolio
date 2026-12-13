@@ -68,7 +68,7 @@ poi `npm run build` (il service worker le mette in cache per l'uso offline).
 | File | Misura (px) | Dove compare |
 | --- | --- | --- |
 | `mood-proud.jpg`, `mood-waiting.jpg`, `mood-thoughtful.jpg`, `mood-dozing.jpg` | 1080 × 1080 | scheda del gatto nella home, secondo l'umore |
-| `milestone-first_contribution.jpg`, `milestone-months_3.jpg`, `milestone-months_6.jpg`, `milestone-months_12.jpg`, `milestone-months_24.jpg`, `milestone-first_diversified.jpg`, `milestone-year_no_panic.jpg`, `milestone-first_reason.jpg`, `milestone-held_6_months.jpg`, `milestone-rebalanced_once.jpg`, `milestone-plan_increase.jpg`, `milestone-year_complete.jpg` | 800 × 800 | traguardi della Collezione |
+| `milestone-steady.jpg` (costanza: primo versamento, 6 e 12 mesi di piano), `milestone-choices.jpg` (scelte: portafoglio diversificato, primo motivo nel diario), `milestone-patience.jpg` (pazienza: sei mesi di pazienza, un anno senza vendite affrettate) | 800 × 800 | traguardi della Collezione; i traguardi dello stesso gruppo condividono la foto |
 | `empty-no-portfolio.jpg`, `empty-no-prices.jpg`, `empty-offline.jpg` | 1200 × 800 | portafoglio vuoto, prezzi non disponibili, offline |
 
 Anche le icone dell'app in `public/` sono segnaposto con la zampa: `icon-512.png` (512 × 512),

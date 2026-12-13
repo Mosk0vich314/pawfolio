@@ -165,15 +165,17 @@ it, and the contribution can be caught up later at current prices [R27]. Good-ha
 holdings kept at least six months and a yearly trading volume far below five times the portfolio, without ever
 telling the user whether they are a professional trader [R37].
 
-Milestones (announced in advance, deterministic): first contribution, 3, 6 and 12 contribution months, first
-diversified portfolio, a whole year without panic sales, first reason written in the diary [R23].
+Milestones (announced in advance, deterministic): first contribution, 6 and 12 contribution months, first
+diversified portfolio, first reason written in the diary, a position held six months, a whole year without panic
+sales [R23]. They share three photos by group: steady (contributions), choices (diversified, reason), patience (six
+months held, year without panic sales); see `docs/superpowers/specs/2026-12-13-fewer-milestones-design.md`.
 
 Placeholder images, each a flat image with its slot name and pixel size written on it, in `public/cats/`:
 
 | Slot | Count | Size (px) |
 |---|---|---|
 | Cat card, one per mood | 4 | 1080 x 1080 |
-| Milestone collection | 12 | 800 x 800 |
+| Milestone collection, one per group | 3 | 800 x 800 |
 | Empty states (no portfolio, no prices, offline) | 3 | 1200 x 800 |
 | App icon (regular and maskable) | 2 | 512 x 512 |
 | App icon small | 1 | 192 x 192 |

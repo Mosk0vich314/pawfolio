@@ -32,7 +32,7 @@ export interface CustomListing {
   addedAt: string
 }
 
-/** A change of the plan's monthly amount, for the plan_increase milestone; `month` is YYYY-MM. */
+/** A change of the plan's monthly amount, kept in the history and the backup; `month` is YYYY-MM. */
 export interface PlanChange {
   month: string
   monthly: number

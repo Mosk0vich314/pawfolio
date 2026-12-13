@@ -38,7 +38,7 @@ function withChange(history: PlanChange[], change: PlanChange): PlanChange[] {
   return [...history, change]
 }
 
-/** Saves the plan and records this month's planned amount when it changed (for the plan_increase milestone). */
+/** Saves the plan and records this month's planned amount when it changed (kept in the history and the backup). */
 export async function savePlan(plan: PlanSettings, now: string): Promise<void> {
   await patchSettings({ plan }, now)
   const history = (await getMeta<PlanChange[]>('planHistory')) ?? []
@@ -86,7 +86,7 @@ export async function addCustomListing(yahoo: string, now: string): Promise<void
 
 /**
  * Closes this year's rebalancing suggestion [R13]: the next one comes 12 months after `today`. `acted` records that
- * the user rebalanced (rebalanced_once milestone).
+ * the user rebalanced (kept in the history and the backup).
  */
 export async function recordRebalance(today: string, acted: boolean): Promise<void> {
   await patchSettings({ lastRebalanceSuggestion: today }, today)
