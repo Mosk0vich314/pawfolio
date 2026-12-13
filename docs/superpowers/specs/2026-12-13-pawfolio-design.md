@@ -1,6 +1,6 @@
 # Pawfolio (working name): design
 
-Date: 2026-12-13. Status: draft for the user's approval. The name is provisional; the user will pick the final one.
+Date: 2026-12-13. Status: approved by the user on 2026-12-13. The name is provisional; the user will pick the final one.
 
 Evidence base: the research report `claude-skills/reports/Investire a lungo termine dalla Svizzera.md` (sibling repository), Part B, decisions 1-42. Numbers in brackets like
 [R12] point to those decisions, which carry the sources. Items marked *judgement* have no source behind them.
@@ -31,7 +31,7 @@ assumptions baked into the code.
    - the cat card: a cat photo and one line that react to the user's habits, never to market gains or losses [R25];
    - portfolio value and its change over the month and since 1 January (default view) [R28];
    - "what moved you": holdings sorted by their impact on the portfolio in base currency (weight x price change), for
-     the month by default; the day's view is one tap away, in neutral colours, amounts in CHF, no flashing arrows [R28];
+     the month by default (confirmed by the user); the day's view is one tap away, in neutral colours, amounts in CHF, no flashing arrows [R28];
    - a small fan chart of the long-range projection, linking to the forecast screen.
 4. **Forecast screen.** Monte Carlo fan chart of the current mix with the monthly plan over a chosen number of years.
    - Method: block bootstrap (12-month blocks, *judgement* on the length) of the mix's monthly returns computed in the
@@ -42,8 +42,8 @@ assumptions baked into the code.
      line", never "worst case" [R18].
    - Next to the fan: total contributed, probability of ending below it (with basis and horizon), "how much it could
      fall in one year", and a scenario repeating the worst historical 12-month fall in the last year [R19].
-   - Values in today's money by default with the inflation assumption visible and a nominal toggle [R20] (to confirm
-     with the user).
+   - Values in today's money by default with the inflation assumption visible and a nominal toggle [R20] (confirmed by
+     the user).
    - Text under the chart, following FinSO principles [R21]: "Plausible range drawn from [N] years of past returns of
      your mix, in CHF, after costs. Not a forecast: the future can be worse than the lowest band." Never call the
      projection prudent or optimistic [R22].
