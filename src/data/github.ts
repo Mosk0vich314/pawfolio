@@ -18,6 +18,7 @@ function hintFor(status: number): string {
   if (status === 401) return ' Il token non è valido o è scaduto.'
   if (status === 403) return ' Il token non ha i permessi necessari.'
   if (status === 404) return ' Risorsa non trovata o permessi del token insufficienti.'
+  if (status === 409) return ' Qualcun altro ha aggiornato il file nel frattempo: riprova.'
   return ''
 }
 
@@ -31,6 +32,8 @@ export async function githubRequest(token: string, url: string, init: RequestIni
   try {
     res = await fetch(url.startsWith('/') ? API + url : url, {
       ...init,
+      // Always ask GitHub: a cached answer could carry an old sha (and then a 409) or old data.
+      cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
@@ -59,6 +62,21 @@ export async function dispatchPrices(): Promise<void> {
   )
 }
 
+/** The tickers file read from GitHub; an Italian error when it is not JSON with a list of symbols. */
+function parseTickers(raw: string): { tickers: string[] } {
+  let doc: unknown = null
+  try {
+    doc = JSON.parse(raw)
+  } catch {
+    // not JSON: reported below
+  }
+  const tickers = typeof doc === 'object' && doc !== null ? (doc as { tickers?: unknown }).tickers : undefined
+  if (!Array.isArray(tickers) || !tickers.every((t) => typeof t === 'string')) {
+    throw new Error('Elenco dei titoli non valido: il file data/tickers.json su GitHub non ha il formato atteso.')
+  }
+  return doc as { tickers: string[] }
+}
+
 /**
  * Adds a Yahoo symbol to data/tickers.json (needs "Contents: write") unless it is already there, then starts the
  * price workflow so the new symbol gets its data. Resolves `added: false` when it was already listed.
@@ -72,7 +90,7 @@ export async function requestTicker(yahoo: string): Promise<{ added: boolean }> 
   const current = await githubRequest(token, `${path}?ref=${BRANCH}`, { method: 'GET' }, 'Lettura dell\'elenco dei titoli')
   const file = (await current.json()) as { sha: string; content: string }
   const raw = decodeUtf8(file.content)
-  const doc = JSON.parse(raw) as { tickers: string[] }
+  const doc = parseTickers(raw)
 
   const present = doc.tickers.some((t) => t.toUpperCase() === symbol)
   if (!present) {

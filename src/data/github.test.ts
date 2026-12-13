@@ -15,10 +15,10 @@ beforeEach(async () => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-function mockApi(overrides: { put?: Response } = {}) {
+function mockApi(overrides: { put?: Response; file?: string } = {}) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET'
-    if (method === 'GET') return json({ sha: 'sha123', content: b64(FILE), encoding: 'base64' })
+    if (method === 'GET') return json({ sha: 'sha123', content: b64(overrides.file ?? FILE), encoding: 'base64' })
     if (method === 'PUT') return overrides.put ?? json({ content: { sha: 'sha456' } })
     if (method === 'POST') return new Response(null, { status: 204 })
     throw new Error('unexpected ' + method + ' ' + url)
@@ -62,6 +62,26 @@ describe('requestTicker', () => {
     const fetchMock = mockApi({ put: json({ message: 'Resource not accessible' }, 403) })
     await expect(requestTicker('IWDA.AS')).rejects.toThrow(/403/)
     expect(fetchMock.mock.calls.map(([, init]) => init?.method ?? 'GET')).toEqual(['GET', 'PUT'])
+  })
+
+  it('never answers from the browser cache', async () => {
+    const fetchMock = mockApi()
+    await requestTicker('IWDA.AS')
+    for (const [, init] of fetchMock.mock.calls) expect(init?.cache).toBe('no-store')
+  })
+
+  it('explains a 409: someone else changed the file in the meantime', async () => {
+    mockApi({ put: json({ message: 'sha does not match' }, 409) })
+    await expect(requestTicker('IWDA.AS')).rejects.toThrow(/409.*aggiornato.*riprova/i)
+  })
+
+  it('says in Italian that the tickers list is not valid when the file cannot be read', async () => {
+    mockApi({ file: '{not json' })
+    await expect(requestTicker('IWDA.AS')).rejects.toThrow("Elenco dei titoli non valido")
+    mockApi({ file: '{"tickers":"VWRL.SW"}' })
+    await expect(requestTicker('IWDA.AS')).rejects.toThrow("Elenco dei titoli non valido")
+    mockApi({ file: '{"tickers":["VWRL.SW",3]}' })
+    await expect(requestTicker('IWDA.AS')).rejects.toThrow("Elenco dei titoli non valido")
   })
 
   it('reports a network or CORS failure without a status', async () => {
