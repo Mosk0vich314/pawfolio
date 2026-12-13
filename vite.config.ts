@@ -14,7 +14,7 @@ export default defineConfig({
       // Auto-update keeps the installed PWA in sync: Workbox content-hashes
       // every asset and swaps the service worker on each deploy.
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Pawfolio',
         short_name: 'Pawfolio',
@@ -26,7 +26,12 @@ export default defineConfig({
         // Scope/start_url must include the base path on a project Pages site.
         scope: base,
         start_url: base,
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        // PNG placeholders from scripts/make_placeholders.py; Android and Chrome install prompts need 192 and 512.
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
         // Precache the whole app shell so it works fully offline.
