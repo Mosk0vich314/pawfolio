@@ -33,6 +33,21 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
+        // Prices and history are read from raw.githubusercontent.com: network first, so they are fresh when online
+        // and still readable offline from the last copy. The app fetches nothing else from this host (see DATA_URL in
+        // src/data/prices.ts), so the host alone is matched.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/raw\.githubusercontent\.com\//,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'pawfolio-data',
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 80 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
       devOptions: {
         enabled: false,
