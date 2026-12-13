@@ -4,7 +4,8 @@ Three directions for the home and forecast screens, drawn as static mockups for 
 (Task 13, Step 2). Each mockup shows both screens side by side at phone width (390 px each), with the same
 fixture data, so only the visual language differs.
 
-Chosen: pending user choice
+Chosen: **B, Tigrato** (the user's choice, 2026-12-13). Tasks 14 and 15 build every screen in this direction; A and C
+stay here as the record of what was compared.
 
 ## Shared across all three
 
@@ -21,7 +22,8 @@ Chosen: pending user choice
   log-normal simulation (5000 paths, seed 42, real drift 3.8% and volatility 12.5% a year), not from the app's
   block bootstrap; they only need to look plausible.
 - Numbers are written with an ASCII apostrophe as the thousands separator (12'480.35). `Intl.NumberFormat('de-CH')`
-  emits a right single quotation mark (U+2019) instead; Task 14 has to pick one.
+  emits a right single quotation mark (U+2019) instead. Settled: the app uses the ASCII apostrophe of `formatMoney`
+  (`src/domain/money.ts`).
 - Fonts are embedded in each HTML file (latin subset, base64 woff2 from Google Fonts, SIL Open Font License), so
   the mockups render offline. The app would ship the chosen fonts as local woff2 files.
 

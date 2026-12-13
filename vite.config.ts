@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Pawfolio',
         short_name: 'Pawfolio',
         description: 'Simulazione di investimento a lungo termine, a scopo didattico.',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        theme_color: '#F7F8F6',
+        background_color: '#F7F8F6',
         display: 'standalone',
         lang: 'it',
         // Scope/start_url must include the base path on a project Pages site.
