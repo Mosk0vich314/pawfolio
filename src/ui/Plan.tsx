@@ -10,7 +10,8 @@ const amount = (v: number) => formatMoney(v, '').trim()
 function PlanEditor({ view, onSave, onCancel }: { view: PlanView; onSave: (p: PlanSettings) => Promise<void>; onCancel?: () => void }) {
   const ids = { monthly: useId(), increase: useId(), head: useId() }
   const p = view.plan && view.configured ? view.plan : null
-  const [monthly, setMonthly] = useState(p ? String(p.monthly) : '')
+  // The amount shown is this month's, with the yearly increases so far [R14].
+  const [monthly, setMonthly] = useState(p ? String(view.planned) : '')
   const [increase, setIncrease] = useState(p ? String(p.yearlyIncreasePct) : '0')
   const [weights, setWeights] = useState<Record<string, string>>(
     p ? Object.fromEntries(Object.entries(p.targets).map(([id, w]) => [id, String(Math.round(w * 10000) / 100)])) : {},
@@ -20,7 +21,7 @@ function PlanEditor({ view, onSave, onCancel }: { view: PlanView; onSave: (p: Pl
   const sum = Object.values(weights).reduce((a, w) => a + (parseNumber(w) || 0), 0)
 
   const save = async () => {
-    const r = checkPlanForm({ monthly, increase, weights, startMonth: p?.startMonth ?? view.monthKey })
+    const r = checkPlanForm({ monthly, increase, weights, startMonth: view.monthKey, current: p ? { plan: p, planned: view.planned } : undefined })
     setErrors(r.errors)
     if (!r.plan) return
     setBusy(true)
@@ -217,7 +218,24 @@ export function Plan({
   onDeposit: (amount: number) => Promise<string>
 }) {
   const [editing, setEditing] = useState(false)
+  const [rebalanceBusy, setRebalanceBusy] = useState(false)
+  const [rebalanceStatus, setRebalanceStatus] = useState<{ error: boolean; text: string } | null>(null)
   const rebalanceId = useId()
+  const chooseRebalance = async (acted: boolean) => {
+    setRebalanceBusy(true)
+    setRebalanceStatus(null)
+    try {
+      await onRebalance(acted)
+      setRebalanceStatus({
+        error: false,
+        text: acted ? 'Ribilanciamento registrato: il prossimo controllo fra un anno.' : 'Va bene: il prossimo controllo fra un anno.',
+      })
+    } catch (e) {
+      setRebalanceStatus({ error: true, text: e instanceof Error ? e.message : 'Scelta non salvata.' })
+    } finally {
+      setRebalanceBusy(false)
+    }
+  }
   const planId = useId()
   const plan = view.plan
   return (
@@ -260,20 +278,31 @@ export function Plan({
                   )}
                 </ul>
                 <div className="actions">
-                  <button type="button" className="cta" onClick={() => void onRebalance(true)}>
+                  <button type="button" className="cta" disabled={rebalanceBusy} onClick={() => void chooseRebalance(true)}>
                     Ho ribilanciato
                   </button>
-                  <button type="button" className="cta ghost" onClick={() => void onRebalance(false)}>
+                  <button type="button" className="cta ghost" disabled={rebalanceBusy} onClick={() => void chooseRebalance(false)}>
                     Non quest'anno
                   </button>
                 </div>
               </section>
             </>
           )}
+          {rebalanceStatus && (
+            <p className={rebalanceStatus.error ? 'sec warn' : 'sec note'} role="status">
+              {rebalanceStatus.text}
+            </p>
+          )}
           <hr className="rule" />
           <section className="sec" aria-labelledby={planId}>
             <h2 id={planId}>Il tuo piano</h2>
-            {plan && <p>{`${shortMoney(plan.monthly, view.base)} al mese, da ${monthYear(`${plan.startMonth}-01`)}.`}</p>}
+            {plan && (
+              <p>
+                {view.planned === plan.monthly
+                  ? `${shortMoney(plan.monthly, view.base)} al mese, da ${monthYear(`${plan.startMonth}-01`)}.`
+                  : `${shortMoney(view.planned, view.base)} al mese a ${view.month}: il piano è partito con ${shortMoney(plan.monthly, view.base)} a ${monthYear(`${plan.startMonth}-01`)}, più gli aumenti di gennaio.`}
+              </p>
+            )}
             <ul className="rows">
               {view.targets.map((t) => (
                 <li key={t.listingId}>

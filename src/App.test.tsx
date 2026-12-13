@@ -69,6 +69,27 @@ describe('App', () => {
   })
 })
 
+describe('App projection choices', () => {
+  it('drops the horizon chosen in this session when a file is imported, using the imported one', async () => {
+    await saveSettings(settings({ horizonYears: 20 }))
+    render(<App />)
+    await screen.findByRole('button', { name: 'Casa' })
+    fireEvent.click(screen.getByRole('button', { name: 'Proiezione' }))
+    fireEvent.click(await screen.findByRole('button', { name: '30 anni' }))
+    expect(screen.getByRole('button', { name: '30 anni' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Altro' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Impostazioni/ }))
+    const file = JSON.stringify({ schemaVersion: 1, exportedAt: 'x', trades: [], cash: [], settings: settings({ horizonYears: 10 }) })
+    fireEvent.change(screen.getByLabelText('Importa da un file'), { target: { files: [new File([file], 'b.json', { type: 'application/json' })] } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Sì, sostituisci i dati' }))
+    await screen.findByText('Dati importati.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Proiezione' }))
+    expect(await screen.findByRole('button', { name: '10 anni' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
 describe('App reminder [R29]', () => {
   it('reminds of a pending contribution once a month, then not again', async () => {
     await saveSettings(settings())

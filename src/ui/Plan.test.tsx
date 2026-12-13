@@ -91,7 +91,7 @@ describe('Plan', () => {
     expect(screen.queryByText('Ribilanciamento annuale')).toBeNull()
   })
 
-  it('shows the rebalance suggestion with its trades and records the choice', () => {
+  it('shows the rebalance suggestion with its trades and records the choice', async () => {
     const p = renderPlan(
       view({
         rebalance: {
@@ -107,8 +107,45 @@ describe('Plan', () => {
     expect(p.onTrade).toHaveBeenCalledWith(VWRL.id, 'SELL', 336)
     fireEvent.click(within(sec).getByRole('button', { name: 'Ho ribilanciato' }))
     expect(p.onRebalance).toHaveBeenCalledWith(true)
+    // The buttons wait while the choice is saved.
+    expect(within(sec).getByRole('button', { name: "Non quest'anno" })).toBeDisabled()
+    await act(async () => {})
     fireEvent.click(within(sec).getByRole('button', { name: "Non quest'anno" }))
     expect(p.onRebalance).toHaveBeenCalledWith(false)
+  })
+
+  it('says what happened after a rebalance choice, and shows why it failed', async () => {
+    const rebalance = { sells: [{ listingId: VWRL.id, ticker: 'VWRL', amountBase: 336 }], buys: [] }
+    renderPlan(view({ rebalance }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ho ribilanciato' }))
+    expect(await screen.findByText('Ribilanciamento registrato: il prossimo controllo fra un anno.')).toBeInTheDocument()
+  })
+
+  it('shows the error of a rebalance choice that could not be saved', async () => {
+    const rebalance = { sells: [{ listingId: VWRL.id, ticker: 'VWRL', amountBase: 336 }], buys: [] }
+    renderPlan(view({ rebalance }), { onRebalance: vi.fn().mockRejectedValue(new Error('Impostazioni non salvate.')) })
+    fireEvent.click(screen.getByRole('button', { name: "Non quest'anno" }))
+    expect(await screen.findByText('Impostazioni non salvate.')).toBeInTheDocument()
+    expect(screen.queryByText(/prossimo controllo/)).toBeNull()
+  })
+
+  it("shows this month's amount and edits from it, so yearly increases do not stack [R14]", async () => {
+    const plan = { monthly: 500, targets: { [VWRL.id]: 1 }, yearlyIncreasePct: 10, startMonth: '2025-06' }
+    const p = renderPlan(view({ plan, planned: 550 }))
+    expect(screen.getByText('CHF 550 al mese a dicembre: il piano è partito con CHF 500 a giugno 2025, più gli aumenti di gennaio.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Modifica il piano' }))
+    const amount = screen.getByLabelText('Importo mensile (CHF)')
+    expect(amount).toHaveValue('550')
+    // Saved as it is: the plan does not change.
+    fireEvent.click(screen.getByRole('button', { name: 'Salva il piano' }))
+    expect(p.onSavePlan).toHaveBeenLastCalledWith(plan)
+    await act(async () => {})
+    // A new amount starts from this month.
+    fireEvent.click(screen.getByRole('button', { name: 'Modifica il piano' }))
+    fireEvent.change(screen.getByLabelText('Importo mensile (CHF)'), { target: { value: '600' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salva il piano' }))
+    expect(p.onSavePlan).toHaveBeenLastCalledWith({ ...plan, monthly: 600, startMonth: '2026-12' })
+    await act(async () => {})
   })
 
   it('sets up the plan from a form with weights in percent', async () => {

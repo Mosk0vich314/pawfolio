@@ -1,4 +1,4 @@
-import { allocateContribution } from '../../domain/plan'
+import { allocateContribution, plannedAmount } from '../../domain/plan'
 import type { AppData } from '../model'
 import { portfolioNow } from '../model'
 import { PROFILE, presetOf } from '../profile'
@@ -150,6 +150,20 @@ describe('checkPlanForm', () => {
       errors: [],
       plan: { monthly: 300, targets: { [VWRL.id]: 0.6, [AGGS.id]: 0.4 }, yearlyIncreasePct: 0, startMonth: '2026-12' },
     })
+  })
+
+  it("re-anchors the plan to this month when the amount or the increase changes, so increases do not stack", () => {
+    const current = { plan: { monthly: 500, targets: { [VWRL.id]: 1 }, yearlyIncreasePct: 10, startMonth: '2025-06' }, planned: 550 }
+    const f = { ...form, monthly: '550', increase: '10', weights: { [VWRL.id]: '60', [AGGS.id]: '40' }, current }
+    // Same amount and increase: only the weights change.
+    expect(checkPlanForm(f).plan).toMatchObject({ monthly: 500, yearlyIncreasePct: 10, startMonth: '2025-06' })
+    // New amount: it is this month's amount, raised from next January.
+    const raised = checkPlanForm({ ...f, monthly: '600' }).plan!
+    expect(raised).toMatchObject({ monthly: 600, startMonth: '2026-12' })
+    expect(plannedAmount(raised, '2026-12')).toBe(600)
+    expect(plannedAmount(raised, '2027-01')).toBe(660)
+    // New increase only: today's amount is kept.
+    expect(checkPlanForm({ ...f, increase: '5' }).plan).toMatchObject({ monthly: 550, yearlyIncreasePct: 5, startMonth: '2026-12' })
   })
 
   it('explains what is wrong', () => {

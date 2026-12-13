@@ -103,8 +103,10 @@ export function Settings(p: SettingsProps) {
       return
     }
     setInflationStatus(null)
-    void runGeneral(() => p.onPatch({ inflation: Math.round(v * 1000) / 100000 }))
-      .then(() => setInflationStatus({ kind: 'ok', text: 'Inflazione salvata.' }))
+    p.onPatch({ inflation: Math.round(v * 1000) / 100000 }).then(
+      () => setInflationStatus({ kind: 'ok', text: 'Inflazione salvata.' }),
+      (e: unknown) => setInflationStatus({ kind: 'error', text: e instanceof Error ? e.message : 'Inflazione non salvata.' }),
+    )
   }
 
   const readFile = (f: File | undefined) => {

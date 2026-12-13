@@ -44,6 +44,11 @@ describe('patchSettings', () => {
 describe('savePlan', () => {
   const plan = (monthly: number) => ({ monthly, targets: { [VWRL.id]: 1 }, yearlyIncreasePct: 0, startMonth: '2026-12' })
 
+  it("records this month's planned amount, with the yearly increases so far", async () => {
+    await savePlan({ monthly: 500, targets: { [VWRL.id]: 1 }, yearlyIncreasePct: 10, startMonth: '2025-06' }, NOW)
+    expect(await getMeta('planHistory')).toEqual([{ month: '2026-12', monthly: 550 }])
+  })
+
   it('saves the plan and records each change of the monthly amount, one per month', async () => {
     await savePlan(plan(500), NOW)
     await savePlan(plan(400), NOW)

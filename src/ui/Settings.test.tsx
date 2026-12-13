@@ -75,6 +75,15 @@ describe('Settings', () => {
     await within(section('Proiezioni')).findByText('Inflazione salvata.')
   })
 
+  it('says the inflation is saved only when saving worked', async () => {
+    renderSettings({ onPatch: vi.fn().mockRejectedValue(new Error('Impostazioni non salvate.')) })
+    fireEvent.change(screen.getByLabelText("Inflazione ipotizzata (% l'anno)"), { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: "Salva l'inflazione" }))
+    await settle()
+    expect(within(section('Proiezioni')).getByText('Impostazioni non salvate.')).toBeInTheDocument()
+    expect(screen.queryByText('Inflazione salvata.')).toBeNull()
+  })
+
   it('sets the default values and horizon of the projection', async () => {
     const p = renderSettings()
     const sec = section('Proiezioni')

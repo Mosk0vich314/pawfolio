@@ -2,7 +2,7 @@
 // then reloads the data (ruling R-20).
 import { deleteTrade, getMeta, getSettings, openDb, saveSettings, setMeta, updateSettings } from '../data/db'
 import type { CustomListing, PlanChange, Settings } from '../data/db'
-import { monthKey } from '../domain/plan'
+import { monthKey, plannedAmount } from '../domain/plan'
 import type { PlanSettings } from '../domain/plan'
 import type { CashMove, Trade } from '../domain/portfolio'
 import { DEFAULT_SETTINGS } from './defaults'
@@ -38,11 +38,12 @@ function withChange(history: PlanChange[], change: PlanChange): PlanChange[] {
   return [...history, change]
 }
 
-/** Saves the plan and records a change of its monthly amount (for the plan_increase milestone). */
+/** Saves the plan and records this month's planned amount when it changed (for the plan_increase milestone). */
 export async function savePlan(plan: PlanSettings, now: string): Promise<void> {
   await patchSettings({ plan }, now)
   const history = (await getMeta<PlanChange[]>('planHistory')) ?? []
-  await setMeta('planHistory', withChange(history, { month: monthKey(now), monthly: plan.monthly }))
+  const month = monthKey(now)
+  await setMeta('planHistory', withChange(history, { month, monthly: plannedAmount(plan, month) }))
 }
 
 /**

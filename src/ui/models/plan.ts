@@ -168,10 +168,17 @@ export interface PlanForm {
   increase: string
   /** Percent per listing id; empty strings are left out. */
   weights: Record<string, string>
+  /** This month (YYYY-MM): a new amount or increase starts from here. */
   startMonth: string
+  /** The saved plan and this month's planned amount, which the form shows as its amount. */
+  current?: { plan: PlanSettings; planned: number }
 }
 
-/** Turns the plan form into PlanSettings (weights as fractions summing to 1), or lists what is wrong. */
+/**
+ * Turns the plan form into PlanSettings (weights as fractions summing to 1), or lists what is wrong. The amount in
+ * the form is this month's amount: when it and the increase are unchanged the plan keeps its base amount and start
+ * month; otherwise the plan starts again from this month with that amount, so the yearly increases do not stack [R14].
+ */
 export function checkPlanForm(f: PlanForm): { errors: string[]; plan: PlanSettings | null } {
   const errors: string[] = []
   const monthly = parseNumber(f.monthly)
@@ -188,13 +195,10 @@ export function checkPlanForm(f: PlanForm): { errors: string[]; plan: PlanSettin
   else if (used.length === 0) errors.push('Scegli almeno un fondo.')
   else if (Math.abs(sum - 100) > 0.001) errors.push(`I pesi devono sommare a 100% (ora ${sum}%).`)
   if (errors.length) return { errors, plan: null }
-  return {
-    errors: [],
-    plan: {
-      monthly: round2(monthly),
-      targets: Object.fromEntries(used.map(([id, w]) => [id, w / sum])),
-      yearlyIncreasePct: increase,
-      startMonth: f.startMonth,
-    },
+  const targets = Object.fromEntries(used.map(([id, w]) => [id, w / sum]))
+  const c = f.current
+  if (c && round2(monthly) === round2(c.planned) && increase === c.plan.yearlyIncreasePct) {
+    return { errors: [], plan: { monthly: c.plan.monthly, targets, yearlyIncreasePct: increase, startMonth: c.plan.startMonth } }
   }
+  return { errors: [], plan: { monthly: round2(monthly), targets, yearlyIncreasePct: increase, startMonth: f.startMonth } }
 }

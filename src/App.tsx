@@ -151,6 +151,11 @@ export function App() {
     await reload()
     return r
   }
+  // Imported or pulled settings replace the horizon and values chosen in this session.
+  const resetProjectionChoices = () => {
+    setHorizonChoice(null)
+    setRealChoice(null)
+  }
   const persistProjection = (patch: { horizonYears?: number; real?: boolean }) => void after(patchSettings(patch, now())).catch(() => {})
 
   const openTrade = (listingId: string, side: 'BUY' | 'SELL', amountBase?: number) => {
@@ -235,7 +240,10 @@ export function App() {
               }}
               onSaveToken={(token) => after(saveToken(token, now()))}
               onPush={() => after(push())}
-              onPull={() => after(pull())}
+              onPull={async () => {
+                await after(pull())
+                resetProjectionChoices()
+              }}
               onAddTicker={async (symbol) => {
                 const upper = symbol.trim().toUpperCase()
                 if (data.listings.some((l) => l.yahoo === upper && !isCustom(l))) return `${upper} è già nel catalogo.`
@@ -247,7 +255,10 @@ export function App() {
               }}
               onDispatch={dispatchPrices}
               onExport={downloadExport}
-              onImport={(json) => after(importAll(json))}
+              onImport={async (json) => {
+                await after(importAll(json))
+                resetProjectionChoices()
+              }}
             />
           )
       }
