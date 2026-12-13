@@ -208,8 +208,12 @@ describe('streak', () => {
   it('pauses on a gap, keeps the count, and a late contribution does not refill the gap', () => {
     // January and February done, March missed, now April.
     expect(streak([c('2026-01-05'), c('2026-02-05')], '2026-04-10')).toEqual({ months: 2, paused: true })
-    // A late April contribution counts for April only.
-    expect(streak([c('2026-01-05'), c('2026-02-05'), c('2026-04-12')], '2026-04-12')).toEqual({ months: 3, paused: true })
+  })
+
+  it('resumes after a catch-up contribution in the current month, which counts for that month only', () => {
+    const past = [c('2026-09-05'), c('2026-10-05')]
+    expect(streak([...past, c('2026-12-05')], '2026-12-10')).toEqual({ months: 3, paused: false })
+    expect(streak(past, '2026-12-10')).toEqual({ months: 2, paused: true })
   })
 
   it('does not pause a brand-new user', () => {

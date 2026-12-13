@@ -186,12 +186,12 @@ function previousMonth(key: string): string {
 
 /**
  * Months with a contribution, and whether the streak is paused [R27]: the last complete month had none while an
- * earlier one did. The count is kept; a late contribution counts for the month it is made in, never for the missed one.
+ * earlier one did, and the current month has none yet (a catch-up contribution resumes the streak). The count is kept; a late contribution counts for the month it is made in, never for the missed one.
  */
 export function streak(moves: CashMove[], now: string): { months: number; paused: boolean } {
   const months = contributionMonths(moves)
   const lastComplete = previousMonth(monthKey(now))
-  const paused = !months.has(lastComplete) && [...months].some((m) => m < lastComplete)
+  const paused = !months.has(lastComplete) && !months.has(monthKey(now)) && [...months].some((m) => m < lastComplete)
   return { months: months.size, paused }
 }
 
