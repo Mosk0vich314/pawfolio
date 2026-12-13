@@ -1,4 +1,4 @@
-import { catMood, concentrationIssues, milestones } from './cat'
+import { MILESTONE_GROUP, MILESTONE_IDS, catMood, concentrationIssues, milestones } from './cat'
 import type { HabitState, MilestoneId } from './cat'
 import type { CashMove, Trade, Valuation } from './portfolio'
 import type { CatalogEntry, Role, Series } from './types'
@@ -32,7 +32,7 @@ function valuation(weights: Record<string, number>): Valuation {
 }
 
 function state(p: Partial<HabitState> = {}): HabitState {
-  return { trades: [], moves: [], planHistory: [], rebalances: [], valuation: null, entries: new Map(), series: new Map(), now: '2026-12-13', ...p }
+  return { trades: [], moves: [], valuation: null, entries: new Map(), series: new Map(), now: '2026-12-13', ...p }
 }
 
 const unlocked = (p: Partial<HabitState>): MilestoneId[] => milestones(state(p))
@@ -112,21 +112,17 @@ describe('milestones', () => {
     expect(unlocked({ moves: [contribution('2026-12')] })).toEqual(['first_contribution'])
   })
 
-  it('months_3, months_6, months_12, months_24 unlock exactly at their month counts', () => {
+  it('months_6, months_12 unlock exactly at their month counts', () => {
     const at = (n: number) => unlocked({ moves: contributions('2024-01', n), now: '2026-12-13' })
-    expect(at(2)).not.toContain('months_3')
-    expect(at(3)).toContain('months_3')
     expect(at(5)).not.toContain('months_6')
     expect(at(6)).toContain('months_6')
     expect(at(11)).not.toContain('months_12')
     expect(at(12)).toContain('months_12')
-    expect(at(23)).not.toContain('months_24')
-    expect(at(24)).toContain('months_24')
   })
 
   it('counts distinct months, so a second contribution in a month adds nothing', () => {
-    const moves = [contribution('2026-10'), contribution('2026-10', '20'), contribution('2026-11')]
-    expect(unlocked({ moves })).not.toContain('months_3')
+    const moves = [...contributions('2026-07', 5), contribution('2026-11', '20')]
+    expect(unlocked({ moves })).not.toContain('months_6')
   })
 
   it('first_diversified: two broad funds of different roles', () => {
@@ -182,28 +178,6 @@ describe('milestones', () => {
     expect(unlocked({ trades: closed, now: '2026-12-13' })).toContain('held_6_months')
   })
 
-  it('rebalanced_once: after one rebalancing suggestion was acted on', () => {
-    expect(unlocked({ rebalances: [] })).not.toContain('rebalanced_once')
-    expect(unlocked({ rebalances: ['2026-06-01'] })).toContain('rebalanced_once')
-  })
-
-  it('plan_increase: the plan amount later rises above the first one', () => {
-    const h = (...monthly: number[]) => monthly.map((m, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, monthly: m }))
-    expect(unlocked({ planHistory: h(500) })).not.toContain('plan_increase')
-    expect(unlocked({ planHistory: h(500, 500) })).not.toContain('plan_increase')
-    expect(unlocked({ planHistory: h(500, 400) })).not.toContain('plan_increase')
-    expect(unlocked({ planHistory: h(500, 600) })).toContain('plan_increase')
-    // Order of the entries does not matter: the earliest month is the first amount.
-    expect(unlocked({ planHistory: [{ month: '2026-05', monthly: 600 }, { month: '2026-01', monthly: 500 }] })).toContain('plan_increase')
-  })
-
-  it('year_complete: contributions in all twelve months of one calendar year', () => {
-    expect(unlocked({ moves: contributions('2025-01', 11) })).not.toContain('year_complete')
-    expect(unlocked({ moves: contributions('2025-01', 12) })).toContain('year_complete')
-    // Twelve consecutive months that straddle two calendar years are not one calendar year.
-    expect(unlocked({ moves: contributions('2025-07', 12) })).not.toContain('year_complete')
-  })
-
   describe('year_no_panic', () => {
     const moves = [contribution('2025-12', '13'), ...contributions('2026-01', 11)]
     // The own series falls from 100 to 80 in March 2026.
@@ -239,7 +213,20 @@ describe('milestones', () => {
 
   it('lists unlocked milestones in a fixed order', () => {
     const moves = contributions('2025-01', 12)
-    const got = milestones(state({ moves, rebalances: ['2025-12-01'], now: '2026-12-13' }))
-    expect(got).toEqual(['first_contribution', 'months_3', 'months_6', 'months_12', 'year_no_panic', 'rebalanced_once', 'year_complete'])
+    const got = milestones(state({ moves, now: '2026-12-13' }))
+    expect(got).toEqual(['first_contribution', 'months_6', 'months_12', 'year_no_panic'])
+  })
+
+  it('puts every milestone in one of the three photo groups', () => {
+    expect(MILESTONE_IDS).toEqual(['first_contribution', 'months_6', 'months_12', 'first_diversified', 'first_reason', 'held_6_months', 'year_no_panic'])
+    expect(MILESTONE_GROUP).toEqual({
+      first_contribution: 'steady',
+      months_6: 'steady',
+      months_12: 'steady',
+      first_diversified: 'choices',
+      first_reason: 'choices',
+      held_6_months: 'patience',
+      year_no_panic: 'patience',
+    })
   })
 })

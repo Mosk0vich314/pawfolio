@@ -1,27 +1,35 @@
 import { addMonths, isPossiblePanicSale } from './diary'
 import type { CashMove, Trade, Valuation } from './portfolio'
-import { monthKey, streak } from './plan'
+import { streak } from './plan'
 import type { CatalogEntry, Series } from './types'
 
 export type Mood = 'proud' | 'waiting' | 'thoughtful' | 'dozing'
 
-/** Milestones in the order of the 12 collection slots. */
+/** Milestones in the order of the 7 collection slots. */
 export const MILESTONE_IDS = [
   'first_contribution',
-  'months_3',
   'months_6',
   'months_12',
-  'months_24',
   'first_diversified',
-  'year_no_panic',
   'first_reason',
   'held_6_months',
-  'rebalanced_once',
-  'plan_increase',
-  'year_complete',
+  'year_no_panic',
 ] as const
 
 export type MilestoneId = (typeof MILESTONE_IDS)[number]
+
+/** The three milestone photos; milestones of one group share a photo. */
+export type PhotoGroup = 'steady' | 'choices' | 'patience'
+
+export const MILESTONE_GROUP: Record<MilestoneId, PhotoGroup> = {
+  first_contribution: 'steady',
+  months_6: 'steady',
+  months_12: 'steady',
+  first_diversified: 'choices',
+  first_reason: 'choices',
+  held_6_months: 'patience',
+  year_no_panic: 'patience',
+}
 
 type EntryLike = CatalogEntry | { breadth: 'single' }
 
@@ -29,10 +37,6 @@ type EntryLike = CatalogEntry | { breadth: 'single' }
 export interface HabitState {
   trades: Trade[]
   moves: CashMove[]
-  /** Plan amount changes, one entry per change, `month` as YYYY-MM. */
-  planHistory: { month: string; monthly: number }[]
-  /** Dates (ISO) on which a rebalancing suggestion was acted on. */
-  rebalances: string[]
   valuation: Valuation | null
   /** Catalog entry per listing id; a single stock has no catalog entry and is `{ breadth: 'single' }`. */
   entries: Map<string, EntryLike>
@@ -125,11 +129,9 @@ function holdings(trades: Trade[]): { start: string; end: string | null }[] {
 const rules: Record<MilestoneId, (s: HabitState) => boolean> = {
   // At least one contribution was made.
   first_contribution: (s) => streak(s.moves, s.now).months >= 1,
-  // Contributions in at least 3 / 6 / 12 / 24 distinct months.
-  months_3: (s) => streak(s.moves, s.now).months >= 3,
+  // Contributions in at least 6 / 12 distinct months.
   months_6: (s) => streak(s.moves, s.now).months >= 6,
   months_12: (s) => streak(s.moves, s.now).months >= 12,
-  months_24: (s) => streak(s.moves, s.now).months >= 24,
   // Held: one broad global equity fund, or two broad funds of different roles.
   first_diversified: isDiversified,
   // Twelve months have passed since the first contribution and no sale within them was a possible panic sale. A sale
@@ -151,25 +153,6 @@ const rules: Record<MilestoneId, (s: HabitState) => boolean> = {
   held_6_months: (s) => {
     const today = s.now.slice(0, 10)
     return holdings(s.trades).some((h) => (h.end ?? today) >= addMonths(h.start, 6))
-  },
-  // At least one rebalancing suggestion was acted on.
-  rebalanced_once: (s) => s.rebalances.length >= 1,
-  // Some later plan amount is higher than the first (earliest) one.
-  plan_increase: (s) => {
-    const sorted = [...s.planHistory].sort((a, b) => a.month.localeCompare(b.month))
-    return sorted.length > 1 && sorted.slice(1).some((p) => p.monthly > sorted[0].monthly)
-  },
-  // Contributions in all 12 months of one calendar year.
-  year_complete: (s) => {
-    const perYear = new Map<string, Set<string>>()
-    for (const m of s.moves) {
-      if (m.kind !== 'contribution') continue
-      const key = monthKey(m.date)
-      const months = perYear.get(key.slice(0, 4)) ?? new Set<string>()
-      months.add(key)
-      perYear.set(key.slice(0, 4), months)
-    }
-    return [...perYear.values()].some((months) => months.size >= 12)
   },
 }
 

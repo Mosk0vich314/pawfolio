@@ -1,6 +1,6 @@
 import type { Slot } from './models/collection'
 
-/** The collection: 12 slots, each unlocked by an announced habit; locked slots say how [R23][R26]. */
+/** The collection: 7 slots, each unlocked by an announced habit; locked slots say how [R23][R26]. */
 export function Collection({ slots }: { slots: Slot[] }) {
   return (
     <>
