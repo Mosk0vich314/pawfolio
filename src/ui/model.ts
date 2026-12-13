@@ -17,6 +17,7 @@ import type { CustomListing, PlanChange, Settings } from '../data/db'
 import { isStale } from '../data/prices'
 import { DEFAULT_SETTINGS } from './defaults'
 import { downloadedLine, monthName, monthYear, ofDate } from './format'
+import { presetOf } from './profile'
 
 /** Everything the home and forecast screens are built from. */
 export interface AppData {
@@ -107,6 +108,12 @@ export type ForecastInput =
       historyEnd: string
       /** Worst compounded 12-month return of the mix. */
       worst12: number
+      /** The chosen broker's yearly custody fee, taken off the projected value month by month. */
+      custodyPctYear: number
+      /** The plan's yearly raise of the monthly amount, as a fraction [R14]. */
+      yearlyIncrease: number
+      /** Index of the first simulated month (the next January) whose contribution is raised. */
+      firstIncreaseMonth: number
     }
 
 export type ProjectionState =
@@ -508,7 +515,7 @@ function worstTwelveMonths(returns: number[]): number {
  * the plan's target weights; the current value (cash included) as the start and the plan's monthly amount.
  */
 export function buildForecastInput(d: AppData): ForecastInput {
-  const { base, plan } = effectiveSettings(d.settings)
+  const { base, plan, presetId } = effectiveSettings(d.settings)
   const byId = new Map(d.listings.map((l) => [l.id, l]))
   const pos = knownPositions(d.trades, byId) ?? new Map()
   const val = valuation(pos, d.quotes ?? EMPTY_QUOTES, d.listings, base, cash(d.trades, d.moves))
@@ -516,8 +523,9 @@ export function buildForecastInput(d: AppData): ForecastInput {
   let weights: Record<string, number> = Object.fromEntries(val.items.filter((i) => i.valueBase > 0).map((i) => [i.listingId, i.valueBase]))
   if (Object.keys(weights).length === 0) weights = Object.fromEntries(Object.entries(plan?.targets ?? {}).filter(([id, w]) => byId.has(id) && w > 0))
   const initial = Math.max(0, val.total)
-  // This month's amount, after the yearly increases so far; later increases are not modelled (simulate takes one amount).
-  const monthly = plan ? plannedAmount(plan, monthKey(d.now)) : 0
+  // This month's amount, after the yearly increases so far; simulate raises it again every January [R14].
+  const thisMonth = monthKey(d.now)
+  const monthly = plan ? plannedAmount(plan, thisMonth) : 0
   if (Object.keys(weights).length === 0 || (initial <= 0 && monthly <= 0)) return { kind: 'empty' }
 
   const monthlyBase: Record<string, Series> = {}
@@ -540,7 +548,19 @@ export function buildForecastInput(d: AppData): ForecastInput {
   const historyEnd = Object.values(monthlyBase)
     .map((s) => s[s.length - 1][0])
     .sort()[0]
-  return { kind: 'ok', returns, initial, monthly, window: { ...w, limiting }, historyEnd, worst12: worstTwelveMonths(returns) }
+  return {
+    kind: 'ok',
+    returns,
+    initial,
+    monthly,
+    window: { ...w, limiting },
+    historyEnd,
+    worst12: worstTwelveMonths(returns),
+    custodyPctYear: presetOf(presetId).custodyPctYear,
+    yearlyIncrease: plan ? plan.yearlyIncreasePct / 100 : 0,
+    // Simulated month 0 is next month, so the next January is (12 - this month's number) months away, mod 12.
+    firstIncreaseMonth: (12 - Number(thisMonth.slice(5, 7))) % 12,
+  }
 }
 
 export function runProjection(input: Extract<ForecastInput, { kind: 'ok' }>, o: ProjectionOptions): ProjectionState {
@@ -555,6 +575,9 @@ export function runProjection(input: Extract<ForecastInput, { kind: 'ok' }>, o: 
       inflation: o.inflation,
       real: o.real,
       window: input.window,
+      custodyPctYear: input.custodyPctYear,
+      yearlyIncrease: input.yearlyIncrease,
+      firstIncreaseMonth: input.firstIncreaseMonth,
     })
     return { kind: 'ready', result, historyEnd: input.historyEnd, worst12: input.worst12 }
   } catch {

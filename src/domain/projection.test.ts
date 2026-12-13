@@ -158,6 +158,43 @@ describe('simulate', () => {
     }
   })
 
+  it('deducts the custody fee, a twelfth of the yearly rate each month, from the value', () => {
+    const flat = new Array(24).fill(0)
+    const r = simulate({ ...base, initial: 1200, monthly: 0, years: 1, returns: flat, nPaths: 10, custodyPctYear: 0.012 })
+    expect(r.p50[1]).toBeCloseTo(1200 * 0.999, 9)
+    expect(r.p50[12]).toBeCloseTo(1200 * 0.999 ** 12, 9)
+    expect(r.contributed[12]).toBe(1200)
+    expect(r.probBelowContributed).toBe(1)
+    // with contributions: added, then the month passes, then the fee
+    const c = simulate({ ...base, initial: 0, monthly: 100, years: 1, returns: flat, nPaths: 10, custodyPctYear: 0.012 })
+    expect(c.p50[2]).toBeCloseTo((100 * 0.999 + 100) * 0.999, 9)
+    // default: no fee
+    expect(simulate({ ...base, initial: 1200, monthly: 0, years: 1, returns: flat, nPaths: 10 }).p50[12]).toBe(1200)
+  })
+
+  it('raises the monthly contribution every January from the given month, and counts the raises as paid in', () => {
+    const flat = new Array(24).fill(0)
+    const r = simulate({ ...base, initial: 0, monthly: 100, years: 2, returns: flat, nPaths: 10, yearlyIncrease: 0.1, firstIncreaseMonth: 3 })
+    // months 1-3 pay 100, months 4-15 pay 110, months 16-24 pay 121
+    const paid = 3 * 100 + 12 * 110 + 9 * 121
+    expect(r.contributed[3]).toBeCloseTo(300, 9)
+    expect(r.contributed[4]).toBeCloseTo(410, 9)
+    expect(r.contributed[24]).toBeCloseTo(paid, 9)
+    expect(r.p50[24]).toBeCloseTo(paid, 9)
+    expect(r.probBelowContributed).toBe(0)
+    // the worst-last-year figure pays the raised amounts too
+    expect(r.worstLastYear).toBeCloseTo(paid, 9)
+  })
+
+  it('rejects a custody fee or a yearly increase that is not a sensible number', () => {
+    const returns = noisy(24)
+    expect(() => simulate({ ...base, returns, nPaths: 5, custodyPctYear: -0.01 })).toThrow(/custody/)
+    expect(() => simulate({ ...base, returns, nPaths: 5, custodyPctYear: Number.NaN })).toThrow(/custody/)
+    expect(() => simulate({ ...base, returns, nPaths: 5, yearlyIncrease: -1 })).toThrow(/increase/)
+    expect(() => simulate({ ...base, returns, nPaths: 5, yearlyIncrease: 0.1, firstIncreaseMonth: -1 })).toThrow(/increase/)
+    expect(() => simulate({ ...base, returns, nPaths: 5, yearlyIncrease: 0.1, firstIncreaseMonth: 1.5 })).toThrow(/increase/)
+  })
+
   it('throws when there are fewer returns than blockMonths', () => {
     expect(() => simulate({ ...base, returns: noisy(11) })).toThrow(/blockMonths/)
     expect(() => simulate({ ...base, returns: noisy(5), blockMonths: 6 })).toThrow(/blockMonths/)

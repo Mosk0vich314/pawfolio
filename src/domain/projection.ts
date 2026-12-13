@@ -42,6 +42,15 @@ export interface SimulateInput {
   real: boolean
   /** The commonWindow of the series behind `returns`, copied into `meta`. */
   window?: { start: string; years: number; limiting: string[] }
+  /** Yearly custody fee as a fraction of the value; a twelfth of it is taken off the value every month. Default 0. */
+  custodyPctYear?: number
+  /** Yearly raise of the monthly contribution as a fraction (0.03 = 3% more each January). Default 0. */
+  yearlyIncrease?: number
+  /**
+   * Index (0-based) of the first simulated month whose contribution is raised, the first January: month t pays
+   * `monthly` raised once from this index, twice from 12 months later, and so on. Default 0.
+   */
+  firstIncreaseMonth?: number
 }
 
 const monthKey = (iso: string): number => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
@@ -111,10 +120,22 @@ export function simulate(o: SimulateInput): ProjectionResult {
   if (n < 12) throw new Error(`simulate: at least 12 monthly returns are needed for the 12-month figures, got ${n}`)
   if (!o.returns.every((r) => Number.isFinite(r) && r > -1)) throw new Error('simulate: every return must be a finite number above -100%')
   if (!(Number.isFinite(o.years) && o.years > 0)) throw new Error('simulate: years must be a positive finite number')
+  const custody = o.custodyPctYear ?? 0
+  const increase = o.yearlyIncrease ?? 0
+  const firstIncrease = o.firstIncreaseMonth ?? 0
+  if (!(Number.isFinite(custody) && custody >= 0 && custody < 1)) throw new Error('simulate: custodyPctYear must be a fraction in [0, 1)')
+  if (!(Number.isFinite(increase) && increase >= 0)) throw new Error('simulate: the yearly increase must be a non-negative fraction')
+  if (!(Number.isInteger(firstIncrease) && firstIncrease >= 0)) throw new Error('simulate: firstIncreaseMonth for the yearly increase must be a non-negative integer')
 
   const months = Math.max(0, Math.round(o.years * 12))
   const returns = Float64Array.from(o.returns)
   const rng = mulberry32(o.seed)
+  // Contribution paid in simulated month t (0-based), with the yearly raises so far [R14].
+  const payment = Float64Array.from({ length: Math.max(months, 12) }, (_, t) =>
+    t < firstIncrease ? o.monthly : o.monthly * (1 + increase) ** (Math.floor((t - firstIncrease) / 12) + 1),
+  )
+  // What is left of the value after a month's custody fee.
+  const keep = 1 - custody / 12
 
   // values[t * nPaths + p]: month-major, so each month's cross-section is contiguous for sorting.
   // They stay nominal; deflating by a per-month constant commutes with the percentiles.
@@ -126,7 +147,7 @@ export function simulate(o: SimulateInput): ProjectionResult {
     while (t < months) {
       const start = Math.floor(rng() * n)
       for (let k = 0; k < blockMonths && t < months; k++, t++) {
-        v = (v + o.monthly) * (1 + returns[(start + k) % n])
+        v = (v + payment[t]) * (1 + returns[(start + k) % n]) * keep
         values[(t + 1) * nPaths + p] = v
       }
     }
@@ -150,7 +171,7 @@ export function simulate(o: SimulateInput): ProjectionResult {
     nominalP50.push(med)
     p50.push(med / d)
     p90.push(percentile(col, 0.9) / d)
-    paid += (t === 0 ? o.initial : o.monthly) / d
+    paid += (t === 0 ? o.initial : payment[t - 1]) / d
     contributed.push(paid)
     monthIdx.push(t)
     if (t === months) finalSorted = col
@@ -165,8 +186,9 @@ export function simulate(o: SimulateInput): ProjectionResult {
   const sortedWindows = Float64Array.from(windows).sort()
   const oneYearFallP10 = percentile(sortedWindows, 0.1)
 
+  const lastYear = Math.max(0, months - 12)
   let w = months >= 12 ? nominalP50[months - 12] : o.initial
-  for (let k = 0; k < 12; k++) w = (w + o.monthly) * (1 + o.returns[worstStart + k])
+  for (let k = 0; k < 12; k++) w = (w + payment[lastYear + k]) * (1 + o.returns[worstStart + k]) * keep
   const worstLastYear = w / deflator(Math.max(months, 12))
 
   const historyYears = o.window ? o.window.years : n / 12

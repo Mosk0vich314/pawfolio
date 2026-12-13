@@ -230,6 +230,25 @@ describe('buildForecastInput', () => {
     expect(input).toMatchObject({ kind: 'ok', monthly: 550 })
   })
 
+  it("carries the chosen broker's custody fee and the plan's yearly increase into the projection [R14]", () => {
+    // 11 December 2026: the next simulated month is January 2027, the first raised one.
+    const plan = { ...settings().plan, yearlyIncreasePct: 10 }
+    const d = data({ settings: settings({ plan, presetId: 'bank' }), histories: longHistories('2000-01', '2000-01'), fx: longFx })
+    const input = buildForecastInput(d)
+    if (input.kind !== 'ok') throw new Error(`expected ok, got ${input.kind}`)
+    expect(input).toMatchObject({ custodyPctYear: 0.0035, yearlyIncrease: 0.1, firstIncreaseMonth: 0 })
+    const state = runProjection({ ...input, initial: 0, returns: new Array(240).fill(0) }, { years: 2, real: false, inflation: 0, nPaths: 10, seed: 1 })
+    if (state.kind !== 'ready') throw new Error(`expected ready, got ${state.kind}`)
+    // 12 months at 550, then 12 at 605, all paid in; the fee keeps the value below what was paid
+    expect(state.result.contributed[24]).toBeCloseTo(12 * 550 + 12 * 605, 6)
+    expect(state.result.p50[24]).toBeLessThan(state.result.contributed[24])
+    // in June the first raise is seven months away; without a raise, no increase
+    const june = buildForecastInput({ ...d, now: '2026-06-15T10:00:00Z' })
+    expect(june).toMatchObject({ kind: 'ok', firstIncreaseMonth: 6 })
+    const none = buildForecastInput(data({ histories: longHistories('2000-01', '2000-01'), fx: longFx }))
+    expect(none).toMatchObject({ kind: 'ok', custodyPctYear: 0, yearlyIncrease: 0 })
+  })
+
   it('includes a user-added ticker in the value and the mix', () => {
     const nesn = customEntry('NESN.SW', 'CHF')
     const t = { ...trades[0], id: 't3', listingId: nesn.id, qty: 4, price: 80 }
