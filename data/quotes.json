@@ -1,116 +1,116 @@
 {
-  "generatedAt": "2026-12-18T15:02:07Z",
+  "generatedAt": "2026-12-18T19:46:10Z",
   "quotes": {
     "AGGS.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 4.4342,
-      "price": 4.4369,
+      "price": 4.4382,
       "stale": false
     },
     "CHCORP.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 96.900002,
-      "price": 96.615997,
+      "price": 96.536003,
       "stale": false
     },
     "CHSPI.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 175.080002,
-      "price": 176.520004,
+      "price": 177.100006,
       "stale": false
     },
     "CSBGC7.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 73.120003,
-      "price": 73.169998,
+      "price": 73.110001,
       "stale": false
     },
     "EIMI.L": {
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 47.82,
-      "price": 47.389999,
+      "price": 47.75,
       "stale": false
     },
     "EIMI.SW": {
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 47.794998,
-      "price": 47.294998,
+      "price": 47.724998,
       "stale": false
     },
     "EURCHF=X": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 0.93006,
-      "price": 0.92827,
+      "price": 0.92749,
       "stale": false
     },
     "GBPCHF=X": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 1.10866,
-      "price": 1.11093,
+      "price": 1.11,
       "stale": false
     },
     "IMID.SW": {
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 12.142,
-      "price": 12.274,
+      "price": 12.44,
       "stale": false
     },
     "SPYI.DE": {
       "asOf": "2026-12-18",
       "currency": "EUR",
       "prevClose": 11.442,
-      "price": 11.528,
+      "price": 11.644,
       "stale": false
     },
     "SSAC.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 99.080002,
-      "price": 99.900002,
+      "price": 100.739998,
       "stale": false
     },
     "SWDA.SW": {
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 136.699997,
-      "price": 137.220001,
+      "price": 139.059998,
       "stale": false
     },
     "USDCHF=X": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 0.86677,
-      "price": 0.86959,
+      "price": 0.8681,
       "stale": false
     },
     "VACD.L": {
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 4.5845,
-      "price": 4.5955,
+      "price": 4.6515,
       "stale": false
     },
     "VAGX.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 20.356001,
-      "price": 20.32,
+      "price": 20.341,
       "stale": false
     },
     "VALL.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 4.0,
-      "price": 4.03,
+      "price": 4.0635,
       "stale": false
     },
     "VALLD.SW": {
@@ -124,21 +124,21 @@
       "asOf": "2026-12-18",
       "currency": "USD",
       "prevClose": 4.606,
-      "price": 4.63,
+      "price": 4.682,
       "stale": false
     },
     "VFEM.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 63.5,
-      "price": 63.400002,
+      "price": 63.790001,
       "stale": false
     },
     "VWRL.SW": {
       "asOf": "2026-12-18",
       "currency": "CHF",
       "prevClose": 148.940002,
-      "price": 150.0,
+      "price": 151.240005,
       "stale": false
     }
   }
