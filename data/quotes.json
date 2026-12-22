@@ -1,109 +1,109 @@
 {
-  "generatedAt": "2026-12-21T17:56:03Z",
+  "generatedAt": "2026-12-22T00:38:11Z",
   "quotes": {
     "AGGS.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 4.43,
       "price": 4.4343,
       "stale": false
     },
     "CHCORP.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 96.528,
-      "price": 96.531998,
+      "price": 96.532,
       "stale": false
     },
     "CHSPI.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 177.440002,
-      "price": 177.220001,
+      "price": 177.22,
       "stale": false
     },
     "CSBGC7.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 73.110001,
-      "price": 73.061996,
+      "price": 73.062,
       "stale": false
     },
     "EIMI.L": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 47.720001,
-      "price": 47.779999,
+      "price": 47.78,
       "stale": false
     },
     "EIMI.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 47.674999,
-      "price": 47.814999,
+      "price": 47.815,
       "stale": false
     },
     "EURCHF=X": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-22",
       "currency": "CHF",
-      "prevClose": 0.92674,
-      "price": 0.92659,
+      "prevClose": 0.92636,
+      "price": 0.92661,
       "stale": false
     },
     "GBPCHF=X": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-22",
       "currency": "CHF",
-      "prevClose": 1.10973,
-      "price": 1.10626,
+      "prevClose": 1.10571,
+      "price": 1.1062,
       "stale": false
     },
     "IMID.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 12.42,
       "price": 12.49,
       "stale": false
     },
     "SPYI.DE": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "EUR",
       "prevClose": 11.634,
       "price": 11.674,
       "stale": false
     },
     "SSAC.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 100.720001,
-      "price": 100.919998,
+      "price": 100.92,
       "stale": false
     },
     "SWDA.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 139.0,
-      "price": 139.720001,
+      "price": 139.72,
       "stale": false
     },
     "USDCHF=X": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-22",
       "currency": "CHF",
-      "prevClose": 0.86928,
-      "price": 0.86611,
+      "prevClose": 0.86558,
+      "price": 0.86628,
       "stale": false
     },
     "VACD.L": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 4.6515,
-      "price": 4.67475,
+      "price": 4.6747,
       "stale": false
     },
     "VAGX.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 20.32,
-      "price": 20.318001,
+      "price": 20.318,
       "stale": false
     },
     "VALL.SW": {
@@ -114,31 +114,31 @@
       "stale": false
     },
     "VALLD.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 3.988,
       "price": 4.051,
       "stale": false
     },
     "VALU.L": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "USD",
       "prevClose": 4.673,
       "price": 4.693,
       "stale": false
     },
     "VFEM.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 63.790001,
       "price": 63.68,
       "stale": false
     },
     "VWRL.SW": {
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-17",
       "currency": "CHF",
       "prevClose": 150.899994,
-      "price": 151.559998,
+      "price": 151.56,
       "stale": false
     }
   }
