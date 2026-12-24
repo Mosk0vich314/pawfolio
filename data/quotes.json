@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:43:14Z",
+  "generatedAt": "2026-12-24T21:18:52Z",
   "quotes": {
     "AGGS.SW": {
       "asOf": "2026-12-23",
@@ -47,14 +47,14 @@
       "asOf": "2026-12-24",
       "currency": "CHF",
       "prevClose": 0.9236,
-      "price": 0.92334,
+      "price": 0.92333,
       "stale": false
     },
     "GBPCHF=X": {
       "asOf": "2026-12-24",
       "currency": "CHF",
       "prevClose": 1.10318,
-      "price": 1.10379,
+      "price": 1.10305,
       "stale": false
     },
     "IMID.SW": {
@@ -89,7 +89,7 @@
       "asOf": "2026-12-24",
       "currency": "CHF",
       "prevClose": 0.86543,
-      "price": 0.86225,
+      "price": 0.86258,
       "stale": false
     },
     "VACD.L": {
