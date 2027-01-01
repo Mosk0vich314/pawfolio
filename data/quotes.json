@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T16:43:03Z",
+  "generatedAt": "2027-01-01T22:45:43Z",
   "quotes": {
     "AGGS.SW": {
       "asOf": "2026-12-30",
@@ -54,7 +54,7 @@
       "asOf": "2027-01-01",
       "currency": "CHF",
       "prevClose": 1.10739,
-      "price": 1.1089,
+      "price": 1.10818,
       "stale": false
     },
     "IMID.SW": {
